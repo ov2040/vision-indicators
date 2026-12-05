@@ -14,7 +14,7 @@ const SITE = true;
 // (sessionStorage: تُمسح عند إغلاق التبويب) ويُعاد التحقق منه عند كل فتح للصفحة.
 const ADMIN_HASH = "797d79e2e6a37303672285958874e592ffbf9a0ee9eb201d0969a9750400eab3";
 async function sha256(t){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(v => v.toString(16).padStart(2, "0")).join(""); }
-const BUILD = "ov-ar-12052100";   // يُستبدل عند البناء برقم النسخة   // true في نسخة GitHub Pages: البيانات تُقرأ من data/dataset.json
+const BUILD = "ov-ar-12052130";   // يُستبدل عند البناء برقم النسخة   // true في نسخة GitHub Pages: البيانات تُقرأ من data/dataset.json
 const MQ = window.matchMedia ? window.matchMedia("(max-width:860px)") : {matches:false};
 const isMobile = () => !!MQ.matches;
 
@@ -40,6 +40,8 @@ const ADMIN_SS = "ovd-admin-s";
 const adminCheck = async v => { try { return !!v && (await sha256("ovd|" + v)) === ADMIN_HASH; } catch(_){ return false; } };
 // صلاحية الإدارة: داخل Claude من صلاحية التحرير، وفي الموقع من رمز الإدارة
 const isAdmin = () => IN_CLAUDE ? !!ST.admin : !!ST.siteAdmin;
+// للزوار: لا يُعرض «بطاقة المؤشر» مصدراً، ولا الموثوقية (تظهر للإدارة فقط)
+const pubSrc = s => (!isAdmin() && /بطاق/.test(s || "")) ? "" : (s || "");
 function applyRole(){
   const a = isAdmin();
   $("#nav-admin").hidden = !a; $("#export").hidden = !a;
@@ -394,7 +396,7 @@ function tipFor(x, y){
   if (r.v != null && y <= NOW) parts.push(`القيمة ${fv(x, r.v)}${r.kind && r.kind !== "فعلية" ? " ("+r.kind+")" : ""}`);
   if (r.r != null && y <= NOW) parts.push(`الترتيب ${fmtN(r.r,0)}`);
   if (r.p != null) parts.push(`المسار ${fv(x, r.p)}`);
-  if (r.src && y <= NOW) parts.push(r.src);
+  if (pubSrc(r.src) && y <= NOW) parts.push(pubSrc(r.src));
   return parts.join(" · ");
 }
 
@@ -447,19 +449,19 @@ function forecastHTML(x){
 function textBlocks(x){
   const items = [["التحديات", x.challenges, "الإدارة"], ["ملاحظات تفسيرية", x.explain, "الإدارة"], ["المبادرات المرتبطة", x.initiatives, "الإدارة"],
     ["العوامل المؤثرة", x.factors, "بطاقة المؤشر"], ["المؤشرات والعوامل المساندة", x.supporting, "بطاقة المؤشر"], ["تقدير عدم التحقق", x.risk, "بطاقة المؤشر"]].filter(i => i[1]);
-  let h = items.map(([t, v, s]) => `<div><b style="font-size:13px">${t}</b> <span class="pill2">المصدر: ${s}</span><div class="small" style="white-space:pre-wrap;margin-top:2px">${esc(v)}</div></div>`).join("");
-  if (x.notes.length) h += `<details><summary>ملاحظات تفسيرية سنوية (${x.notes.length}) · المصدر: ${esc(x.notes[0].s || "بطاقة المؤشر")}</summary>${x.notes.map(n => `<p class="small" style="margin:6px 0"><b>${n.y}:</b> ${esc(n.t)}</p>`).join("")}</details>`;
+  let h = items.map(([t, v, s]) => `<div><b style="font-size:13px">${t}</b> ${isAdmin()?`<span class="pill2">المصدر: ${s}</span>`:""}<div class="small" style="white-space:pre-wrap;margin-top:2px">${esc(v)}</div></div>`).join("");
+  if (x.notes.length) h += `<details><summary>ملاحظات تفسيرية سنوية (${x.notes.length})${pubSrc(x.notes[0].s || "بطاقة المؤشر") ? " · المصدر: " + esc(x.notes[0].s) : ""}</summary>${x.notes.map(n => `<p class="small" style="margin:6px 0"><b>${n.y}:</b> ${esc(n.t)}</p>`).join("")}</details>`;
   return h ? `<div class="sec"><h3>خصائص ومعلومات من مصادر معتمدة</h3>${h}</div>` : "";
 }
 function openDrawer(id, target){
   const x = BY[id]; if (!x){ closeDrawer(); return; }
   const a = ST.assess[x.id], p = x.p, cr = calcRange();
-  const vIss = E.validity(x, NOW);
+  const vIss = E.validity(x, NOW).filter(i => isAdmin() || !/موثوق|بطاق|بلا مصدر/.test(i.t || ""));
   const usedYears = new Set(p.used.map(u => u.y)), excl = Object.fromEntries(p.excluded.map(e => [e.y, e.reason]));
   const rows = x.series.filter(r => r.y >= ST.from && ((r.y <= Math.min(ST.to, NOW) && (r.v != null || r.r != null)) || (r.p != null && r.y <= Math.max(ST.to, ST.ty)))).map(r => {
     const isAct = r.y <= NOW && (r.v != null || r.r != null);
     const use = !isAct ? "" : usedYears.has(r.y) ? `<span style="color:var(--good)">مستخدمة</span>` : excl[r.y] ? `<span class="small muted">${esc(excl[r.y])}</span>` : `<span class="small muted">خارج الحساب</span>`;
-    return `<tr><td class="n">${r.y}${r.brk?` <span class="pill2" style="color:var(--bad)">تغيّر التعريف</span>`:""}</td><td class="n">${isAct&&r.v!=null?N(fv(x,r.v)):"—"}</td><td class="n">${isAct&&r.r!=null?fmtN(r.r,0):"—"}</td><td class="n">${r.p!=null?N(fv(x,r.p)):"—"}</td><td class="small">${isAct?esc(r.kind||"فعلية"):""}</td><td class="small">${isAct?escB(r.src||"—")+(r.note?`<div class="small" style="color:#b8862f;margin-top:2px">${esc(r.note)}</div>`:""):""}</td><td class="small">${isAct?esc(r.rel||""):""}</td><td>${use}</td></tr>`; }).join("");
+    return `<tr><td class="n">${r.y}${r.brk?` <span class="pill2" style="color:var(--bad)">تغيّر التعريف</span>`:""}</td><td class="n">${isAct&&r.v!=null?N(fv(x,r.v)):"—"}</td><td class="n">${isAct&&r.r!=null?fmtN(r.r,0):"—"}</td><td class="n">${r.p!=null?N(fv(x,r.p)):"—"}</td><td class="small">${isAct?esc(r.kind||"فعلية"):""}</td><td class="small">${isAct?escB(pubSrc(r.src)||"—")+(r.note?`<div class="small" style="color:#b8862f;margin-top:2px">${esc(r.note)}</div>`:""):""}</td>${isAdmin()?`<td class="small">${isAct?esc(r.rel||""):""}</td>`:""}<td>${use}</td></tr>`; }).join("");
   const evalCtl = ST.admin ? `<div class="evalopts" role="group" aria-label="تقييم المؤشر">${EV_ORDER.map(k => `<button type="button" class="${EVAL[k].cls}" data-setev="${k}" aria-pressed="${x.ev===k}">${EVAL[k].label}</button>`).join("")}</div>` : `<div>${badge(x)}</div>`;
   const lastOut = x.curAll && x.curAll.y > (isFinite(cr.calcTo) ? cr.calcTo : 9999) ? `<div class="msg warn">قراءة ${x.curAll.y} (${N(x.curAll.v != null ? fv(x, x.curAll.v) : "الترتيب " + x.curAll.r)}) خارج فترة الحساب ولم تدخل المعادلة.</div>` : "";
   const html = `
@@ -472,7 +474,7 @@ function openDrawer(id, target){
       ${x.kids ? kidsHTML(x) : `
       <div class="tiles">
         <div class="tile"><small>خط الأساس</small><b class="num">${x.base!=null?N(fv(x,x.base)):"—"}</b></div>
-        <div class="tile cur"><small>آخر قراءة في الفترة</small><b class="num">${N(curTxt(x))}</b><div class="sub">${x.cur?x.cur.y + " · " + esc(x.cur.kind||"فعلية") + (x.cur.src ? " · " + escB(x.cur.src, 1) : "") + (x.cur.note ? `<div style="color:#b8862f;margin-top:2px">${esc(x.cur.note)}</div>` : ""):""}</div></div>
+        <div class="tile cur"><small>آخر قراءة في الفترة</small><b class="num">${N(curTxt(x))}</b><div class="sub">${x.cur?x.cur.y + " · " + esc(x.cur.kind||"فعلية") + (pubSrc(x.cur.src) ? " · " + escB(pubSrc(x.cur.src), 1) : "") + (x.cur.note ? `<div style="color:#b8862f;margin-top:2px">${esc(x.cur.note)}</div>` : ""):""}</div></div>
         <div class="tile"><small>مستهدف 2030</small><b class="num">${N(targetTxt(x, 2030))}</b></div>
         <div class="tile"><small>مستهدف 2040</small><b class="num">${N(targetTxt(x, 2040))}</b></div>
       </div>
@@ -487,7 +489,7 @@ function openDrawer(id, target){
       </div>
       <div data-tabp="1" ${(ST.indTab||0) !== 1 ? "hidden" : ""}>
       ${periodHTML(x)}
-      <div class="tablewrap"><table><thead><tr><th>السنة</th><th>القيمة</th><th>الترتيب</th><th>المسار</th><th>النوع</th><th>المصدر</th><th>الموثوقية</th><th>في الحساب</th></tr></thead><tbody>${rows||`<tr><td colspan="8" class="muted">لا توجد قراءات في الفترة.</td></tr>`}</tbody></table></div>
+      <div class="tablewrap"><table><thead><tr><th>السنة</th><th>القيمة</th><th>الترتيب</th><th>المسار</th><th>النوع</th><th>المصدر</th>${isAdmin()?"<th>الموثوقية</th>":""}<th>في الحساب</th></tr></thead><tbody>${rows||`<tr><td colspan="${isAdmin()?8:7}" class="muted">لا توجد قراءات في الفترة.</td></tr>`}</tbody></table></div>
       </div>
       <div data-tabp="2" ${(ST.indTab||0) !== 2 ? "hidden" : ""}>
       <div class="sec"><h3>المعادلة والأرقام التي دخلت الحساب</h3><div class="calc">${calcDetails(x)}</div></div>
@@ -497,7 +499,7 @@ function openDrawer(id, target){
       <div data-tabp="3" ${(ST.indTab||0) !== 3 ? "hidden" : ""}>
       <dl class="facts">
         <dt>الجهة المالكة</dt><dd>${esc(x.owner||"—")}</dd><dt>جهة الإصدار</dt><dd>${esc(x.issuer||"—")}</dd>
-        <dt>مصدر البيانات</dt><dd>${escB(x.src||"—")}</dd><dt>دورية التحديث</dt><dd>${esc(x.freq||"—")}</dd>
+        <dt>مصدر البيانات</dt><dd>${escB(pubSrc(x.src)||x.issuer||"—")}</dd><dt>دورية التحديث</dt><dd>${esc(x.freq||"—")}</dd>
         <dt>طريقة الحساب</dt><dd>${esc(x.methodText||"—")}</dd><dt>الوحدة · الاتجاه</dt><dd>${esc(x.unit)} · ${x.dir==="down"?"الانخفاض أفضل":"الارتفاع أفضل"}</dd>
         <dt>طريقة حساب التقدّم</dt><dd>${methTxt(x.method)}</dd><dt>نوع التجميع</dt><dd>${esc(x.aggLabel||"غير محدد")}</dd>
       </dl>
@@ -890,7 +892,7 @@ function focusCardHTML(x){
     <div class="meta">${catChip(x)}<span class="code">${x.id}</span><span class="age ${(x.relOk ? "" : ageCls(x.age))}">آخر بيانات ${ageTxt(x.age)}</span>${x._pos ? `<span class="fpos" style="margin-inline-start:auto">${x._pos}</span>` : ""}</div>
     <div class="chart">${isMobile() ? (sparkSVG(x) || `<p class="small muted" style="margin:0;padding:18px;text-align:center">لا توجد قراءات كافية للرسم</p>`) : chartSVG(x, {fc: x.showFc ? x.el.forecast : null, fcYear: x.showFc ? x.el.forecast.y : 0})}</div>
     <div class="q4">
-      <div><small>آخر قراءة</small><b class="num">${N(curTxt(x))}</b><div class="sub">${x.cur ? x.cur.y + (x.cur.src ? " · " + escB(x.cur.src, 1) : "") : ""}</div></div>
+      <div><small>آخر قراءة</small><b class="num">${N(curTxt(x))}</b><div class="sub">${x.cur ? x.cur.y + (pubSrc(x.cur.src) ? " · " + escB(pubSrc(x.cur.src), 1) : "") : ""}</div></div>
       <div><small>مستهدف ${ST.ty}</small><b class="num">${N(targetTxt(x))}</b></div>
       <div><small title="نسبة التقدّم نحو المستهدف">نسبة التقدّم</small><b class="num" style="color:${col}">${N(rTxt(x))}</b></div>
       <div><small>${pace ? "المتحقق سنوياً" : "الفجوة المتبقية"}</small><b class="num">${pace ? N(rateTxt(x, p.actual).split(" ")[0]) : N(gapTxt(x))}</b>${pace ? `<div class="sub">المطلوب ${N(rateTxt(x, p.required).split(" ")[0])}</div>` : ""}</div>
@@ -1200,7 +1202,7 @@ const shareBtns = id => `<span class="shr"><button class="btn" data-sharecopy="$
 const today = () => new Date().toLocaleDateString("ar-OM-u-nu-latn", {year:"numeric", month:"long", day:"numeric"});
 const LRM = "‎", lt = v => /^[-−+]?\d/.test(String(v)) ? LRM + v + LRM : v;   // حتى تظهر الأرقام والنسب صحيحة داخل النص العربي
 const catTxt = x => x.p.status === "review" ? "قيد التحقق" : E.CAT[x.cat].ar + (x.p.achieved ? " · حقق المستهدف" : "");
-const srcOf = (x, r) => (r && r.src) || x.src || x.issuer || "";
+const srcOf = (x, r) => pubSrc(r && r.src) || pubSrc(x.src) || x.issuer || "";
 function shareText(x){
   const L = [`${x.name} (${x.id})`, `${x.axis} ‹ ${x.priority}`, ""];
   if (x.kids){
@@ -1235,7 +1237,7 @@ function sharePDF(id){
     <div class="path">${esc(x.axis)} ‹ ${esc(x.priority)}</div><h1>${esc(x.name)}</h1>
     <div class="path">${x.id} · التصنيف: <b>${esc(catTxt(x))}</b>${!x.kids && x.p.R != null && isFinite(x.p.R) ? " · نسبة التقدّم نحو مستهدف " + ST.ty + ": " + N(rTxt(x)) : ""}</div>
     ${body}
-    <div class="path" style="margin-top:8px">مصدر البيانات: ${escB(x.src || x.issuer || "—")}${x.freq ? " · الدورية: " + esc(x.freq) : ""}</div>
+    <div class="path" style="margin-top:8px">مصدر البيانات: ${escB(pubSrc(x.src) || x.issuer || "—")}${x.freq ? " · الدورية: " + esc(x.freq) : ""}</div>
     <div class="pf"><span>لوحة مؤشرات رؤية عُمان 2040</span><span>${esc(today())}</span></div>`;
   const t0 = document.title; document.title = "مؤشر " + x.id + " - " + x.name;
   document.body.classList.add("printing");
@@ -1327,13 +1329,13 @@ function drawCard(c, x){
       cells.forEach((v, i) => { if (i < 4) c.fillText(clean(v), cx - 6, y + 21); else srcL.forEach((l, j) => c.fillText(l, cx - 6, y + 21 + j * 19)); cx -= cols[i][1]; });
       y += h; c.fillStyle = EXP.line; c.fillRect(M, y - 1, CW, 1); brk.push(y); };
     row(cols.map(cc => cc[0]).concat([]).slice(0, 5), true);
-    rows.forEach(r => row([String(r.y), r.v != null ? fv(k, r.v) : "—", r.r != null ? fmtN(r.r, 0) : "—", r.kind || "فعلية", r.src || "—"]));
+    rows.forEach(r => row([String(r.y), r.v != null ? fv(k, r.v) : "—", r.r != null ? fmtN(r.r, 0) : "—", r.kind || "فعلية", pubSrc(r.src) || "—"]));
     y += 10;
   };
   if (x.kids) x.kids.forEach(k => { brk.push(y); y += 6; txt([k.grade, k.subject || k.name].filter(Boolean).join(" · ") + " — " + catTxt(k), 16, {w:700}); y += 6; block(k); });
   else block(x);
   brk.push(y);
-  txt(`مصدر البيانات: ${x.src || x.issuer || "—"}${x.freq ? " · الدورية: " + x.freq : ""}`, 12.5, {color:EXP.muted});
+  txt(`مصدر البيانات: ${pubSrc(x.src) || x.issuer || "—"}${x.freq ? " · الدورية: " + x.freq : ""}`, 12.5, {color:EXP.muted});
   y += 10; c.fillStyle = EXP.line; c.fillRect(M, y, CW, 1); y += 4;
   txt("لوحة مؤشرات رؤية عُمان 2040 · " + today(), 11.5, {color:EXP.muted});
   return y + M;
