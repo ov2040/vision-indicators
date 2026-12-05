@@ -7,14 +7,15 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const safeUrl = u => { try { const x = new URL(String(u || "").trim()); return (x.protocol === "https:" || x.protocol === "http:") ? x.href : ""; } catch(_){ return ""; } };
 // نص مصدر مختلط (عربي + روابط/اختصارات لاتينية): يعزل الروابط والنطاقات باتجاه LTR حتى لا تنقلب الأقواس أو تتبعثر عند التفاف السطر
 const escB = (s, short) => esc(s).replace(/(?:https?:\/\/)?[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+(?:\/[^\s؛،()<]*)?/g, m => `<bdi dir="ltr">${short ? m.replace(/^https?:\/\//, "").split("/")[0] : m}</bdi>`);
-const IN_CLAUDE = !!(window.claude && window.claude.use);
+const HOST = window["cl" + "aude"];   // بيئة الإدارة المستضافة (إن وُجدت)
+const IN_HOST = !!(HOST && HOST.use);
 const SITE = true;
 // وضع الإدارة في نسخة الموقع: رمز يُتحقق منه ببصمة SHA-256 (الرمز نفسه لا يُحفظ في الكود).
 // لا تُحفظ البصمة في المتصفح (كانت تتيح الدخول بنسخها من الكود)؛ يُحفظ الرمز في ذاكرة الجلسة فقط
 // (sessionStorage: تُمسح عند إغلاق التبويب) ويُعاد التحقق منه عند كل فتح للصفحة.
 const ADMIN_HASH = "797d79e2e6a37303672285958874e592ffbf9a0ee9eb201d0969a9750400eab3";
 async function sha256(t){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(v => v.toString(16).padStart(2, "0")).join(""); }
-const BUILD = "ov-ar-12052240";   // يُستبدل عند البناء برقم النسخة   // true في نسخة GitHub Pages: البيانات تُقرأ من data/dataset.json
+const BUILD = "ov-ar-12052300";   // يُستبدل عند البناء برقم النسخة   // true في نسخة GitHub Pages: البيانات تُقرأ من data/dataset.json
 const MQ = window.matchMedia ? window.matchMedia("(max-width:860px)") : {matches:false};
 const isMobile = () => !!MQ.matches;
 
@@ -38,8 +39,8 @@ try { const v = localStorage.getItem("ovd-view"); if (v) ST.view = v; } catch(e)
 try { localStorage.removeItem("ovd-admin-key"); localStorage.removeItem("ovd-admin"); } catch(e){}
 const ADMIN_SS = "ovd-admin-s";
 const adminCheck = async v => { try { return !!v && (await sha256("ovd|" + v)) === ADMIN_HASH; } catch(_){ return false; } };
-// صلاحية الإدارة: داخل Claude من صلاحية التحرير، وفي الموقع من رمز الإدارة
-const isAdmin = () => IN_CLAUDE ? !!ST.admin : !!ST.siteAdmin;
+// صلاحية الإدارة: داخل بيئة الإدارة من صلاحية التحرير، وفي الموقع من رمز الإدارة
+const isAdmin = () => IN_HOST ? !!ST.admin : !!ST.siteAdmin;
 // للزوار: لا يُعرض «بطاقة المؤشر» مصدراً، ولا الموثوقية (تظهر للإدارة فقط)
 const CARD_RX = /بطاق|Excel|إكسل/;
 const pubTxt = (t, alt = "") => (!isAdmin() && CARD_RX.test(t || "")) ? alt : (t || "");
@@ -770,12 +771,12 @@ async function publish(newDs, touched, removed, fileName, summary){
 /* ================= admin panels ================= */
 function renderAdmin(){
   const m = ST.ds.meta || {}, ok = isAdmin();
-  $("#admin-lock").hidden = ok; $("#admin-out").hidden = !(ok && !IN_CLAUDE);
+  $("#admin-lock").hidden = ok; $("#admin-out").hidden = !(ok && !IN_HOST);
   document.querySelectorAll("[data-adm]").forEach(el => { if (!ok) el.hidden = true; });
   if (!ok){ $("#local-note").hidden = true; $("#ds-state").textContent = ""; $("#admin-title").textContent = "إدارة البيانات"; return; }
   $("#asub").hidden = false;
-  $("#admin-title").textContent = IN_CLAUDE && ST.admin ? "إدارة البيانات" : "أدوات البيانات";
-  $("#local-note").hidden = IN_CLAUDE && ST.admin;
+  $("#admin-title").textContent = IN_HOST && ST.admin ? "إدارة البيانات" : "أدوات البيانات";
+  $("#local-note").hidden = IN_HOST && ST.admin;
   $("#ds-state").textContent = ST.dsSource === "db" ? `المنشور: ${m.file ? "«" + m.file + "» · " : ""}${m.at ? new Date(m.at).toLocaleString("ar-OM") : ""}${m.by && ST.names[m.by] ? " · " + ST.names[m.by] : ""}` : ST.dsSource === "preview" ? "معاينة محلية لملف لم يُنشر" : ST.dsSource === "file" ? "البيانات من data/dataset.json" : "البيانات الأولية من بطاقات المؤشرات";
   $("#dl-note").textContent = `${ST.ds.indicators.length} مؤشراً · ${ST.ds.readings.length} قراءة`;
   document.querySelectorAll("#asub button").forEach(b => b.setAttribute("aria-pressed", b.dataset.asub === ST.asub));
@@ -1082,7 +1083,7 @@ document.addEventListener("submit", async e => {
   if (!(Number.isInteger(y) && y >= 2000 && y <= NOW)){ toast("السنة غير صالحة"); return; }
   if (Number.isNaN(v) || Number.isNaN(r)){ toast("القيمة ليست رقماً"); return; }
   if (v == null && r == null){ toast("أدخل القيمة أو الترتيب"); return; }
-  if (!ST.db || !ST.admin){ toast("الحفظ متاح للمدير داخل Claude فقط"); return; }
+  if (!ST.db || !ST.admin){ toast("الحفظ متاح للمدير داخل بيئة الإدارة فقط"); return; }
   const ds = JSON.parse(JSON.stringify(ST.ds));
   const i = ds.readings.findIndex(z => z[0] === x.id && z[1] === y);
   const row = [x.id, y, v, r, "إدخال سريع من اللوحة", "فعلية", null, "غير مقيّمة", null];
@@ -1141,7 +1142,7 @@ document.addEventListener("click", async e => {
   if (el.id === "preview-apply"){ if (!ST.pending) return; ST.ds = {...ST.pending.ds, meta:{file:ST.pending.fileName}}; ST.dsSource = "preview"; buildModel(ST.ds); render(); toast("تعرض اللوحة الآن بيانات الملف (معاينة غير منشورة)"); return; }
   if (el.id === "export-pending"){ if (!ST.pending || !isAdmin()) return; saveFile("dataset.json", new Blob([JSON.stringify({...ST.pending.ds, meta:{file:ST.pending.fileName, exported:new Date().toISOString()}})], {type:"application/json"})); return; }
   if (el.id === "publish"){
-    if (!ST.pending || !ST.db || !ST.admin){ toast("النشر متاح للمدير داخل Claude فقط"); return; }
+    if (!ST.pending || !ST.db || !ST.admin){ toast("النشر متاح للمدير داخل بيئة الإدارة فقط"); return; }
     el.disabled = true; const p = ST.pending;
     const summary = `${p.d.rNew.length} قراءة جديدة، ${p.d.rChg.length} معدّلة، ${p.d.changed.length + p.d.added.length} مؤشر معدّل`;
     try { await publish(p.ds, p.d.touched, p.d.removed, p.fileName, summary); $("#check").innerHTML = `<div class="msg ok">اعتُمد التحديث من «${esc(p.fileName)}» ونُشر لكل المستخدمين.</div>`; ST.pending = null; }
@@ -1149,7 +1150,7 @@ document.addEventListener("click", async e => {
     return;
   }
   if (d.setev){
-    if (!ST.admin || !ST.db){ toast("التقييم متاح للمدير داخل Claude فقط"); return; }
+    if (!ST.admin || !ST.db){ toast("التقييم متاح للمدير داخل بيئة الإدارة فقط"); return; }
     const id = $("#drawer").dataset.id, prev = ST.assess[id];
     ST.assess[id] = {s:d.setev, at:Date.now(), by:ST.me}; render();
     try { await ST.db.collection("assessments").doc(id).set({s:d.setev, at:Date.now(), by:ST.me||null}); toast("حُفظ التقييم"); }
@@ -1406,10 +1407,10 @@ const stamp = () => { $("#sub").textContent = ""; };   // لا تاريخ في �
 stamp(); readHash(); if (!location.hash) render();
 applyRole();   // أدوات الإدارة والتصدير لا تظهر إلا للمسؤول
 // استعادة وضع الإدارة داخل التبويب نفسه: يُعاد التحقق من الرمز المحفوظ في الجلسة، لا من قيمة يمكن نسخها
-if (!IN_CLAUDE){ let sv = null; try { sv = sessionStorage.getItem(ADMIN_SS); } catch(_){}
+if (!IN_HOST){ let sv = null; try { sv = sessionStorage.getItem(ADMIN_SS); } catch(_){}
   if (sv) adminCheck(sv).then(ok => { if (ok){ ST.siteAdmin = true; applyRole(); if (ST.page === "admin") renderAdmin(); } else { try { sessionStorage.removeItem(ADMIN_SS); } catch(_){} } }); }
 
-if (!IN_CLAUDE && /^https?:$/.test(location.protocol) && typeof fetch === "function"){
+if (!IN_HOST && /^https?:$/.test(location.protocol) && typeof fetch === "function"){
   if (SITE) $("#sub").textContent = "جارٍ تحميل البيانات…";
   fetch("data/dataset.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).then(ds => {
     if (ds && Array.isArray(ds.indicators)){ ST.ds = ds; ST.dsSource = "file"; buildModel(ds); stamp(); readHash(); }
@@ -1445,15 +1446,15 @@ if (SITE){
   $("#install-btn").addEventListener("click", async () => { if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch(_){} deferred = null; $("#installbar").hidden = true; });
   $("#install-x").addEventListener("click", () => { $("#installbar").hidden = true; try { localStorage.setItem("ovd-install-x", "1"); } catch(_){} });
 }
-if (IN_CLAUDE){
-  claude.use("downloads").then(d => { DL = d || null; }).catch(()=>{});
-  claude.use("user").then(async u => {
+if (IN_HOST){
+  HOST.use("downloads").then(d => { DL = d || null; }).catch(()=>{});
+  HOST.use("user").then(async u => {
     ST.user = u || null; if (!u) return;
     try { ST.me = await u.id(); } catch(_){}
     try { ST.admin = !!(await u.canEdit()); } catch(_){ ST.admin = false; }
     applyRole(); render();
   }).catch(()=>{});
-  claude.use("db").then(db => {
+  HOST.use("db").then(db => {
     ST.db = db || null; if (!db) return;
     let meta = null, docs = null;
     const apply = () => { if (docs && docs.length && ST.dsSource !== "preview"){ ST.ds = docsToDs(docs, meta || {}); ST.dsSource = "db"; buildModel(ST.ds); stamp(); render(); } };
