@@ -11,7 +11,7 @@
 (function (root) {
   "use strict";
 
-  /* ---------------- الهوية البصرية (ألوان قالب الوزارة + ألوان التصنيف في اللوحة) ---------------- */
+  /* ---------------- الهوية البصرية (ألوان الهوية + ألوان التصنيف في اللوحة) ---------------- */
   const PAL = {
     purple: "665893", slate: "4E6BA6", teal: "006B83", gold: "C3A13F", maroon: "A14B5C",
     ink: "1F2328", muted: "5F6670", line: "D9DCE3", soft: "F3F1F8", white: "FFFFFF",
@@ -120,8 +120,7 @@
     pres.layout = "LAYOUT_WIDE";
     pres.rtlMode = true;
     pres.title = TITLE + " — " + PERIOD;
-    pres.author = "مديرية رؤية عُمان 2040";
-    pres.company = "وزارة الاقتصاد";
+    pres.author = "رؤية عُمان 2040";
     const s = pres.addSlide();
     s.background = { color: "FFFFFF" };
 
@@ -149,7 +148,7 @@
     T([{ text: TITLE + "  ", options: { bold: true, fontSize: 26 } }, { text: PERIOD, options: { fontSize: 20, color: PAL.gold, bold: true } }],
       { x: 5, y: 0.12, w: W - 5.4, h: 0.5, color: PAL.white, valign: "middle" });
     T((annual ? "لوحة سنوية" : "لوحة ربع سنوية") + " لتقدم مؤشرات رؤية عُمان 2040 نحو مستهدفات 2030 · " + setLbl, { x: 4, y: 0.6, w: W - 4.4, h: 0.28, fontSize: 11, color: "E8E2F4" });
-    T("مديرية رؤية عُمان 2040", { x: X0, y: 0.14, w: 3.6, h: 0.3, fontSize: 12, bold: true, color: PAL.white, align: "left" });
+    T("رؤية عُمان 2040", { x: X0, y: 0.14, w: 3.6, h: 0.3, fontSize: 12, bold: true, color: PAL.white, align: "left" });
     T("الإصدار " + dateAr(o.today) + " · البيانات " + String((ds.meta && ds.meta.built) || "").slice(0, 10), { x: X0, y: 0.5, w: 3.6, h: 0.3, fontSize: 10, color: "CFC6E3", align: "left" });
 
     /* بطاقات الأرقام */
