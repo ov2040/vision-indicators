@@ -14,7 +14,7 @@ const SITE = true;
 // (sessionStorage: تُمسح عند إغلاق التبويب) ويُعاد التحقق منه عند كل فتح للصفحة.
 const ADMIN_HASH = "797d79e2e6a37303672285958874e592ffbf9a0ee9eb201d0969a9750400eab3";
 async function sha256(t){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(v => v.toString(16).padStart(2, "0")).join(""); }
-const BUILD = "ov-ar-12052145";   // يُستبدل عند البناء برقم النسخة   // true في نسخة GitHub Pages: البيانات تُقرأ من data/dataset.json
+const BUILD = "ov-ar-12052210";   // يُستبدل عند البناء برقم النسخة   // true في نسخة GitHub Pages: البيانات تُقرأ من data/dataset.json
 const MQ = window.matchMedia ? window.matchMedia("(max-width:860px)") : {matches:false};
 const isMobile = () => !!MQ.matches;
 
@@ -461,7 +461,7 @@ function openDrawer(id, target){
   const rows = x.series.filter(r => r.y >= ST.from && ((r.y <= Math.min(ST.to, NOW) && (r.v != null || r.r != null)) || (r.p != null && r.y <= Math.max(ST.to, ST.ty)))).map(r => {
     const isAct = r.y <= NOW && (r.v != null || r.r != null);
     const use = !isAct ? "" : usedYears.has(r.y) ? `<span style="color:var(--good)">مستخدمة</span>` : excl[r.y] ? `<span class="small muted">${esc(excl[r.y])}</span>` : `<span class="small muted">خارج الحساب</span>`;
-    return `<tr><td class="n">${r.y}${r.brk?` <span class="pill2" style="color:var(--bad)">تغيّر التعريف</span>`:""}</td><td class="n">${isAct&&r.v!=null?N(fv(x,r.v)):"—"}</td><td class="n">${isAct&&r.r!=null?fmtN(r.r,0):"—"}</td><td class="n">${r.p!=null?N(fv(x,r.p)):"—"}</td><td class="small">${isAct?esc(r.kind||"فعلية"):""}</td><td class="small">${isAct?escB(pubSrc(r.src, x)||"—")+(r.note?`<div class="small" style="color:#b8862f;margin-top:2px">${esc(r.note)}</div>`:""):""}</td>${isAdmin()?`<td class="small">${isAct?esc(r.rel||""):""}</td>`:""}<td>${use}</td></tr>`; }).join("");
+    return `<tr><td class="n">${r.y}${r.brk?` <span class="pill2" style="color:var(--bad)">تغيّر التعريف</span>`:""}</td><td class="n">${isAct&&r.v!=null?N(fv(x,r.v)):"—"}</td><td class="n">${isAct&&r.r!=null?fmtN(r.r,0):"—"}</td><td class="n">${r.p!=null?N(fv(x,r.p)):"—"}</td><td class="small">${isAct?esc(r.kind||"فعلية"):""}</td><td class="small">${isAct?escB(pubSrc(r.src, x)||"—")+(r.note?`<div class="small" style="color:#b8862f;margin-top:2px">${esc(r.note)}</div>`:""):""}</td>${isAdmin()?`<td class="small">${isAct?esc(r.rel||""):""}</td><td>${use}</td>`:""}</tr>`; }).join("");
   const evalCtl = ST.admin ? `<div class="evalopts" role="group" aria-label="تقييم المؤشر">${EV_ORDER.map(k => `<button type="button" class="${EVAL[k].cls}" data-setev="${k}" aria-pressed="${x.ev===k}">${EVAL[k].label}</button>`).join("")}</div>` : `<div>${badge(x)}</div>`;
   const lastOut = x.curAll && x.curAll.y > (isFinite(cr.calcTo) ? cr.calcTo : 9999) ? `<div class="msg warn">قراءة ${x.curAll.y} (${N(x.curAll.v != null ? fv(x, x.curAll.v) : "الترتيب " + x.curAll.r)}) خارج فترة الحساب ولم تدخل المعادلة.</div>` : "";
   const html = `
@@ -489,7 +489,7 @@ function openDrawer(id, target){
       </div>
       <div data-tabp="1" ${(ST.indTab||0) !== 1 ? "hidden" : ""}>
       ${periodHTML(x)}
-      <div class="tablewrap"><table><thead><tr><th>السنة</th><th>القيمة</th><th>الترتيب</th><th>المسار</th><th>النوع</th><th>المصدر</th>${isAdmin()?"<th>الموثوقية</th>":""}<th>في الحساب</th></tr></thead><tbody>${rows||`<tr><td colspan="${isAdmin()?8:7}" class="muted">لا توجد قراءات في الفترة.</td></tr>`}</tbody></table></div>
+      <div class="tablewrap"><table><thead><tr><th>السنة</th><th>القيمة</th><th>الترتيب</th><th>المسار</th><th>النوع</th><th>المصدر</th>${isAdmin()?"<th>الموثوقية</th><th>في الحساب</th>":""}</tr></thead><tbody>${rows||`<tr><td colspan="${isAdmin()?8:6}" class="muted">لا توجد قراءات في الفترة.</td></tr>`}</tbody></table></div>
       </div>
       <div data-tabp="2" ${(ST.indTab||0) !== 2 ? "hidden" : ""}>
       <div class="sec"><h3>المعادلة والأرقام التي دخلت الحساب</h3><div class="calc">${calcDetails(x)}</div></div>
