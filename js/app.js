@@ -14,7 +14,7 @@ const SITE = true;
 // (sessionStorage: تُمسح عند إغلاق التبويب) ويُعاد التحقق منه عند كل فتح للصفحة.
 const ADMIN_HASH = "797d79e2e6a37303672285958874e592ffbf9a0ee9eb201d0969a9750400eab3";
 async function sha256(t){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(v => v.toString(16).padStart(2, "0")).join(""); }
-const BUILD = "ov-ar-12052210";   // يُستبدل عند البناء برقم النسخة   // true في نسخة GitHub Pages: البيانات تُقرأ من data/dataset.json
+const BUILD = "ov-ar-12052230";   // يُستبدل عند البناء برقم النسخة   // true في نسخة GitHub Pages: البيانات تُقرأ من data/dataset.json
 const MQ = window.matchMedia ? window.matchMedia("(max-width:860px)") : {matches:false};
 const isMobile = () => !!MQ.matches;
 
@@ -41,6 +41,9 @@ const adminCheck = async v => { try { return !!v && (await sha256("ovd|" + v)) =
 // صلاحية الإدارة: داخل Claude من صلاحية التحرير، وفي الموقع من رمز الإدارة
 const isAdmin = () => IN_CLAUDE ? !!ST.admin : !!ST.siteAdmin;
 // للزوار: لا يُعرض «بطاقة المؤشر» مصدراً، ولا الموثوقية (تظهر للإدارة فقط)
+const CARD_RX = /بطاق|Excel|إكسل/;
+const pubTxt = (t, alt = "") => (!isAdmin() && CARD_RX.test(t || "")) ? alt : (t || "");
+const pubReason = p => pubTxt(p.reason, p.status === "dev" ? "بانتظار اعتماد بياناته ومستهدفاته من الفريق المختص" : "بيانات المؤشر قيد التحقق لدى الفريق المختص");
 const pubSrc = (s, x) => (!isAdmin() && /بطاق/.test(s || "")) ? ([x && x.issuer, x && x.src].find(v => v && !/بطاق/.test(v)) || "") : (s || "");
 function applyRole(){
   const a = isAdmin();
@@ -147,7 +150,7 @@ function releaseHTML(x){
   if (!r.last && !r.next) return `<div class="sec"><div class="hd"><h3>موعد الإصدار القادم</h3></div><div class="tiles">${tile("الدورية", fq)}${tile("آخر قراءة في اللوحة", last ? last.y : "—")}</div><div class="small muted">لم يُحدَّد موعد الإصدار القادم لهذا المؤشر بعد.</div></div>`;
   return `<div class="sec"><div class="hd"><h3>موعد الإصدار القادم</h3>${st}</div>
     <div class="tiles">${tile("الدورية", fq)}${tile("آخر قراءة في اللوحة", last ? last.y : "—")}${tile("آخر إصدار من الجهة", esc(r.last || "—"))}${tile("الإصدار القادم", esc(r.next || "—") + (d ? `<div class="small muted">${AR_M[d.getMonth()]} ${d.getFullYear()}</div>` : ""))}</div>
-    ${r.note ? `<div class="msg warn">${esc(r.note)}</div>` : ""}
+    ${pubTxt(r.note) ? `<div class="msg warn">${esc(pubTxt(r.note))}</div>` : ""}
     ${safeUrl(r.src) ? `<div class="small muted">المصدر: <a href="${esc(safeUrl(r.src))}" target="_blank" rel="noopener noreferrer">${esc(r.src.replace(/^https?:\/\//, "").split("/")[0])}</a></div>` : ""}</div>`;
 }
 /* ================= release calendar ================= */
@@ -169,7 +172,7 @@ const fmtDay = d => `${d.getDate()} ${AR_M[d.getMonth()]} ${d.getFullYear()}`;
 const fmtMon = s => { const d = relDate(s); return d ? `${AR_M[d.getMonth()]} ${d.getFullYear()}` : "—"; };
 function relList(){
   const now = new Date();
-  return RAW.map(x => { const d = relDay(x.rel.date); return {x, st: relStatus(x), d, recent: !!(d && d <= now && (now - d) / 864e5 <= REL_RECENT_DAYS)}; });
+  return RAW.map(x => { const d = relDay(x.rel.date); const st = relStatus(x); return {x, st, d, recent: !["stop", "late", "soon"].includes(st) && !!(d && d <= now && (now - d) / 864e5 <= REL_RECENT_DAYS)}; });
 }
 function relCardsHTML(L){
   const byDue = (a, b) => (relDate(a.x.rel.due) || 0) - (relDate(b.x.rel.due) || 0);
@@ -193,18 +196,18 @@ function renderCal(){
   const qq = norm(f.q);
   const base = all.filter(o => (!f.set || o.x.set === f.set) && (!f.type || (f.type === "intl" ? o.x.intl : !o.x.intl))
     && (!qq || norm([o.x.name, o.x.id, o.x.issuer, o.x.src].join(" ")).includes(qq)));
-  const hit = (o, k) => !k || (k === "recent" ? o.recent : o.st === k);
+  const hit = (o, k) => !k || (k === "recent" ? o.recent : (o.st === k && !o.recent));
   $("#cal-st").innerHTML = REL_CHIPS.map(([k, t]) => { const n = base.filter(o => hit(o, k)).length;
     return `<button data-calst="${k}" aria-pressed="${f.st === k}"${n || f.st === k ? "" : " disabled"}>${t} <b class="num">${n}</b></button>`; }).join("");
   const L = base.filter(o => hit(o, f.st));
   $("#cal-rel").innerHTML = relCardsHTML(base);
   $("#cal-meta").textContent = `${L.length} من ${all.length} مؤشراً · بيانات الإصدار مسجلة لـ ${all.filter(o => o.st !== "none").length}`;
   const row = o => { const x = o.x, r = x.rel;
-    return `<tr><td><a class="ind" href="#i-${x.id}">${esc(x.name)}</a><span class="tag">${x.id} · ${x.set === "updated" ? "مؤشرات الرؤية" : "مساند"} · ${x.intl ? "دولي" : "وطني"}</span>${r.note ? `<div class="nt">${esc(r.note)}</div>` : ""}</td>
+    return `<tr><td><a class="ind" href="#i-${x.id}">${esc(x.name)}</a><span class="tag">${x.id} · ${x.set === "updated" ? "مؤشرات الرؤية" : "مساند"} · ${x.intl ? "دولي" : "وطني"}</span>${pubTxt(r.note) ? `<div class="nt">${esc(pubTxt(r.note))}</div>` : ""}</td>
       <td class="hide-m small">${esc(x.issuer || x.src || "—")}${safeUrl(r.src) ? `<div><a href="${esc(safeUrl(r.src))}" target="_blank" rel="noopener noreferrer">${esc(r.src.replace(/^https?:\/\//, "").split("/")[0])}</a></div>` : ""}</td>
       <td class="small hide-m">${esc(r.last || "—")}${o.d ? `<div class="muted">${fmtDay(o.d)}</div>` : ""}</td>
       <td class="small">${esc(r.next || "—")}${r.due && !relStop(x) ? `<div class="muted">${fmtMon(r.due)}</div>` : ""}</td>
-      <td>${o.recent ? `<span class="rst recent">صدر حديثاً</span> ` : ""}<span class="rst ${o.st}">${REL_ST[o.st]}</span></td></tr>`; };
+      <td>${o.recent ? `<span class="rst recent">صدر حديثاً</span>` : `<span class="rst ${o.st}">${REL_ST[o.st]}</span>`}</td></tr>`; };
   let html = "";
   if (f.st === "recent"){
     const g = L.slice().sort((a, b) => b.d - a.d);
@@ -239,12 +242,12 @@ const N = s => /^[-−+]?\d/.test(String(s)) ? `<bdi dir="ltr">${esc(s)}</bdi>` 
 const curTxt = x => !x.cur ? "—" : x.cur.v != null ? fv(x, x.cur.v) : "الترتيب " + fmtN(x.cur.r, 0);
 function targetTxt(x, ty){ ty = ty || ST.ty;
   if (ty === 2040) return x.t40 != null ? fv(x, x.t40) : x.stage === "dev" ? "يُحدَّد لاحقاً" : "—";
-  if (x.range) return fv(x, x.range[0]) + " – " + fv(x, x.range[1]); if (x.t30n != null) return fv(x, x.t30n); if (x.t30r != null) return "أفضل " + fmtN(x.t30r, 0); return x.t30text || "—"; }
+  if (x.range) return fv(x, x.range[0]) + " – " + fv(x, x.range[1]); if (x.t30n != null) return fv(x, x.t30n); if (x.t30r != null) return "أفضل " + fmtN(x.t30r, 0); return pubTxt(x.t30text, "يُحدَّد لاحقاً") || "—"; }
 const rTxt = x => x.p && x.p.R != null && isFinite(x.p.R) ? fmtN(x.p.R * 100, 1) + "%" : (x.p && x.p.achieved ? "حقق المستهدف" : "—");
-const catChip = x => x.p.status === "review" ? `<span class="cat c-review" title="${esc(x.p.reason)}">؟ قيد التحقق</span>` : `<span class="cat c-${x.cat}"><b aria-hidden="true">${CAT_SYM[x.cat]}</b> ${E.CAT[x.cat].ar}${x.p.achieved ? " · حقق المستهدف" : ""}</span>`;
+const catChip = x => x.p.status === "review" ? `<span class="cat c-review" title="${esc(pubReason(x.p))}">؟ قيد التحقق</span>` : `<span class="cat c-${x.cat}"><b aria-hidden="true">${CAT_SYM[x.cat]}</b> ${E.CAT[x.cat].ar}${x.p.achieved ? " · حقق المستهدف" : ""}</span>`;
 function ruleTxt(p){
   if (p.achieved) return "آخر قراءة بلغت المستهدف أو تجاوزته ← على المسار (لا تُحسب نسبة التقدّم)";
-  if (p.status === "review") return "لم يُصنَّف: " + p.reason;
+  if (p.status === "review") return "لم يُصنَّف: " + pubReason(p);
   if (!isFinite(p.R)) return p.reason || "لا يمكن الحساب";
   const r = fmtN(p.R * 100, 1) + "%";
   if (p.moved < 0) return `التغيّر الفعلي في الاتجاه المعاكس للمستهدف ← يتراجع (نسبة التقدّم ${r})`;
@@ -408,8 +411,8 @@ function calcDetails(x){
   const exc = p.excluded.map(e => `${e.y} (${e.reason})`).join("، ");
   let body = `<div><b>فترة الحساب:</b> ${isFinite(cr.calcFrom) ? cr.calcFrom + "–" + cr.calcTo : "كل السنوات المتاحة"} · <b>الطريقة:</b> ${methTxt(p.method)} · <b>سنة المستهدف:</b> ${ST.ty}</div>
     <div><b>القراءات المستخدمة:</b> ${used}</div>${exc ? `<div><b>غير مستخدمة:</b> ${esc(exc)}</div>` : ""}`;
-  if (p.status === "dev") return body + `<div class="msg"><b>قيد التطوير:</b> ${esc(p.reason)}. تُعرض القراءات واتجاهها للاطلاع، ولا يدخل المؤشر في نسب الأداء حتى يُعتمد مستهدفه.</div>`;
-  if (p.status === "review") return body + `<div class="msg warn"><b>قيد التحقق:</b> ${esc(p.reason)}. لا يُصنَّف أداؤه حتى تُؤكَّد بياناته.</div>${isFinite(p.previewR) ? `<div class="small muted">للاطلاع فقط (غير معتمد): نسبة التقدّم بالبيانات الحالية = ${fmtN(p.previewR*100,1)}%.</div>` : ""}`;
+  if (p.status === "dev") return body + `<div class="msg"><b>قيد التطوير:</b> ${esc(pubReason(p))}. تُعرض القراءات واتجاهها للاطلاع، ولا يدخل المؤشر في نسب الأداء حتى يُعتمد مستهدفه.</div>`;
+  if (p.status === "review") return body + `<div class="msg warn"><b>قيد التحقق:</b> ${esc(pubReason(p))}. لا يُصنَّف أداؤه حتى تُؤكَّد بياناته.</div>${isFinite(p.previewR) ? `<div class="small muted">للاطلاع فقط (غير معتمد): نسبة التقدّم بالبيانات الحالية = ${fmtN(p.previewR*100,1)}%.</div>` : ""}`;
   if (p.status !== "ok" && !p.achieved) return body + `<div><b>النتيجة:</b> ${esc(p.reason || "لا يمكن الحساب")}</div>`;
   if (p.achieved && p.R == null) return body + `<div><b>القاعدة المطبّقة:</b> ${esc(ruleTxt(p))}</div><div><b>النتيجة:</b> آخر قراءة (${fvf(x, p.latest.val, f)} في ${p.latest.y}) بلغت المستهدف${p.T != null ? " (" + fvf(x, p.T, f) + ")" : ""}، فالتصنيف «على المسار» دون حساب نسبة التقدّم.</div>`;
   const F = p.first, L = p.latest, raw = v => f === "r" ? fmtN(v,0) : x.pct ? fmtN(v*100,3) + "%" : fmtN(v,4);
@@ -450,7 +453,8 @@ function textBlocks(x){
   const items = [["التحديات", x.challenges, "الإدارة"], ["ملاحظات تفسيرية", x.explain, "الإدارة"], ["المبادرات المرتبطة", x.initiatives, "الإدارة"],
     ["العوامل المؤثرة", x.factors, "بطاقة المؤشر"], ["المؤشرات والعوامل المساندة", x.supporting, "بطاقة المؤشر"], ["تقدير عدم التحقق", x.risk, "بطاقة المؤشر"]].filter(i => i[1]);
   let h = items.map(([t, v, s]) => `<div><b style="font-size:13px">${t}</b> ${isAdmin()?`<span class="pill2">المصدر: ${s}</span>`:""}<div class="small" style="white-space:pre-wrap;margin-top:2px">${esc(v)}</div></div>`).join("");
-  if (x.notes.length) h += `<details><summary>ملاحظات تفسيرية سنوية (${x.notes.length})${pubSrc(x.notes[0].s || "بطاقة المؤشر") ? " · المصدر: " + esc(x.notes[0].s) : ""}</summary>${x.notes.map(n => `<p class="small" style="margin:6px 0"><b>${n.y}:</b> ${esc(n.t)}</p>`).join("")}</details>`;
+  const nts = x.notes.filter(n => pubTxt(n.t));
+  if (nts.length) h += `<details><summary>ملاحظات تفسيرية سنوية (${nts.length})${pubSrc(x.notes[0].s || "بطاقة المؤشر") ? " · المصدر: " + esc(x.notes[0].s) : ""}</summary>${nts.map(n => `<p class="small" style="margin:6px 0"><b>${n.y}:</b> ${esc(n.t)}</p>`).join("")}</details>`;
   return h ? `<div class="sec"><h3>خصائص ومعلومات من مصادر معتمدة</h3>${h}</div>` : "";
 }
 function openDrawer(id, target){
@@ -461,7 +465,7 @@ function openDrawer(id, target){
   const rows = x.series.filter(r => r.y >= ST.from && ((r.y <= Math.min(ST.to, NOW) && (r.v != null || r.r != null)) || (r.p != null && r.y <= Math.max(ST.to, ST.ty)))).map(r => {
     const isAct = r.y <= NOW && (r.v != null || r.r != null);
     const use = !isAct ? "" : usedYears.has(r.y) ? `<span style="color:var(--good)">مستخدمة</span>` : excl[r.y] ? `<span class="small muted">${esc(excl[r.y])}</span>` : `<span class="small muted">خارج الحساب</span>`;
-    return `<tr><td class="n">${r.y}${r.brk?` <span class="pill2" style="color:var(--bad)">تغيّر التعريف</span>`:""}</td><td class="n">${isAct&&r.v!=null?N(fv(x,r.v)):"—"}</td><td class="n">${isAct&&r.r!=null?fmtN(r.r,0):"—"}</td><td class="n">${r.p!=null?N(fv(x,r.p)):"—"}</td><td class="small">${isAct?esc(r.kind||"فعلية"):""}</td><td class="small">${isAct?escB(pubSrc(r.src, x)||"—")+(r.note?`<div class="small" style="color:#b8862f;margin-top:2px">${esc(r.note)}</div>`:""):""}</td>${isAdmin()?`<td class="small">${isAct?esc(r.rel||""):""}</td><td>${use}</td>`:""}</tr>`; }).join("");
+    return `<tr><td class="n">${r.y}${r.brk?` <span class="pill2" style="color:var(--bad)">تغيّر التعريف</span>`:""}</td><td class="n">${isAct&&r.v!=null?N(fv(x,r.v)):"—"}</td><td class="n">${isAct&&r.r!=null?fmtN(r.r,0):"—"}</td><td class="n">${r.p!=null?N(fv(x,r.p)):"—"}</td><td class="small">${isAct?esc(r.kind||"فعلية"):""}</td><td class="small">${isAct?escB(pubSrc(r.src, x)||"—")+(pubTxt(r.note)?`<div class="small" style="color:#b8862f;margin-top:2px">${esc(pubTxt(r.note))}</div>`:""):""}</td>${isAdmin()?`<td class="small">${isAct?esc(r.rel||""):""}</td><td>${use}</td>`:""}</tr>`; }).join("");
   const evalCtl = ST.admin ? `<div class="evalopts" role="group" aria-label="تقييم المؤشر">${EV_ORDER.map(k => `<button type="button" class="${EVAL[k].cls}" data-setev="${k}" aria-pressed="${x.ev===k}">${EVAL[k].label}</button>`).join("")}</div>` : `<div>${badge(x)}</div>`;
   const lastOut = x.curAll && x.curAll.y > (isFinite(cr.calcTo) ? cr.calcTo : 9999) ? `<div class="msg warn">قراءة ${x.curAll.y} (${N(x.curAll.v != null ? fv(x, x.curAll.v) : "الترتيب " + x.curAll.r)}) خارج فترة الحساب ولم تدخل المعادلة.</div>` : "";
   const html = `
@@ -474,7 +478,7 @@ function openDrawer(id, target){
       ${x.kids ? kidsHTML(x) : `
       <div class="tiles">
         <div class="tile"><small>خط الأساس</small><b class="num">${x.base!=null?N(fv(x,x.base)):"—"}</b></div>
-        <div class="tile cur"><small>آخر قراءة في الفترة</small><b class="num">${N(curTxt(x))}</b><div class="sub">${x.cur?x.cur.y + " · " + esc(x.cur.kind||"فعلية") + (pubSrc(x.cur.src, x) ? " · " + escB(pubSrc(x.cur.src, x), 1) : "") + (x.cur.note ? `<div style="color:#b8862f;margin-top:2px">${esc(x.cur.note)}</div>` : ""):""}</div></div>
+        <div class="tile cur"><small>آخر قراءة في الفترة</small><b class="num">${N(curTxt(x))}</b><div class="sub">${x.cur?x.cur.y + " · " + esc(x.cur.kind||"فعلية") + (pubSrc(x.cur.src, x) ? " · " + escB(pubSrc(x.cur.src, x), 1) : "") + (pubTxt(x.cur.note) ? `<div style="color:#b8862f;margin-top:2px">${esc(pubTxt(x.cur.note))}</div>` : ""):""}</div></div>
         <div class="tile"><small>مستهدف 2030</small><b class="num">${N(targetTxt(x, 2030))}</b></div>
         <div class="tile"><small>مستهدف 2040</small><b class="num">${N(targetTxt(x, 2040))}</b></div>
       </div>
@@ -933,8 +937,8 @@ function sparkSVG(x){
 }
 function whyTxt(x){
   const p = x.p || {};
-  if (p.status === "dev") return p.reason + "، فلا يدخل في نسب الأداء.";
-  if (p.status === "review") return p.reason || "بيانات المؤشر قيد التحقق قبل التصنيف.";
+  if (p.status === "dev") return pubReason(p) + "، فلا يدخل في نسب الأداء.";
+  if (p.status === "review") return pubReason(p) || "بيانات المؤشر قيد التحقق قبل التصنيف.";
   if (p.achieved) return "حقق المستهدف بآخر قراءة.";
   if (!CLASSIFIED.has(x.cat)) return "لا يكفي ما لديه من قراءات أو مستهدف لحساب التقدم.";
   if (p.actual != null && isFinite(p.actual) && p.required != null && isFinite(p.required)) return `المطلوب ${rateTxt(x, p.required)}، والمتحقق ${rateTxt(x, p.actual)}.`;
