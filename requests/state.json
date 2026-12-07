@@ -986,8 +986,10 @@
   "ncsi:ncsi-pub-1973:v1",
   "ncsi:ncsi-pub-1973:v2",
   "ncsi:ncsi-pub-1974:v1",
+  "ncsi:ncsi-pub-1976:v1",
   "ncsi:ncsi-pub-1979:v1",
   "ncsi:ncsi-pub-197:v1",
+  "ncsi:ncsi-pub-1980:v1",
   "ncsi:ncsi-pub-1982:v1",
   "ncsi:ncsi-pub-1984:v1",
   "ncsi:ncsi-pub-1985:v1",
@@ -1889,5 +1891,5 @@
  "due_done": [
   "due:O-15:2026-12"
  ],
- "last_run": "2026-12-06T22:03:31Z"
+ "last_run": "2026-12-07T16:15:17Z"
 }
