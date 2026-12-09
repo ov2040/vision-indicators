@@ -1114,5 +1114,53 @@
   "source": "المركز الوطني للإحصاء والمعلومات — الموقف التنفيذي لمؤشرات رؤية عُمان 2040 (3 ديسمبر 2026)",
   "by": "ov2040",
   "note": null
+ },
+ {
+  "date": "2026-12-09",
+  "code": "U-39",
+  "series": null,
+  "year": null,
+  "old": null,
+  "new": null,
+  "type": "تحديث بيانات وصفية",
+  "source": null,
+  "by": "ov2040",
+  "note": "تغيّر: stage"
+ },
+ {
+  "date": "2026-12-09",
+  "code": "U-46",
+  "series": null,
+  "year": null,
+  "old": null,
+  "new": null,
+  "type": "تحديث بيانات وصفية",
+  "source": null,
+  "by": "ov2040",
+  "note": "تغيّر: stage"
+ },
+ {
+  "date": "2026-12-09",
+  "code": "U-21",
+  "series": null,
+  "year": null,
+  "old": null,
+  "new": null,
+  "type": "تحديث بيانات وصفية",
+  "source": null,
+  "by": "ov2040",
+  "note": "تغيّر: stage"
+ },
+ {
+  "date": "2026-12-09",
+  "code": "U-20",
+  "series": null,
+  "year": null,
+  "old": null,
+  "new": null,
+  "type": "تحديث بيانات وصفية",
+  "source": null,
+  "by": "ov2040",
+  "note": "تغيّر: stage"
  }
 ]
