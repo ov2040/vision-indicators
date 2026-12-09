@@ -3,8 +3,11 @@
 
 يقارن بيانات التطبيق (data/dataset.json) بثلاثة مصادر، ويفتح لكل جديد «طلباً» في GitHub Issues:
   1. إصدارات المركز الوطني للإحصاء كما يرصدها «مستودع البيانات والتقارير» (إصدار جديد أو تعديل صامت لملف).
-  2. واجهة بيانات البنك الدولي: قيمة أحدث أو مختلفة عن التطبيق ← طلب بقيمة مقترحة جاهزة للاعتماد.
-  3. تقويم الإصدارات: حلّ موعد إصدار مؤشر دولي ولم تُضف قراءته بعد.
+  2. واجهات بيانات الجهات المُصدِرة مباشرة (البنك الدولي، منظمة الصحة العالمية، مرصد التعقيد الاقتصادي OEC):
+     قيمة أحدث أو مُنقّحة تختلف عن التطبيق ← طلب بقيمة مقترحة جاهزة للاعتماد.
+  3. رصد الإصدار الجديد للمؤشرات الدولية التي لا تتيح جهتها واجهة بيانات (WIPO، QS، TIMSS):
+     ظهور صفحة الإصدار القادم على موقع الجهة، أو تغيّر القيمة المعروضة فيه ← تنبيه إصدار.
+  4. تقويم الإصدارات: حلّ موعد إصدار مؤشر دولي ولم تُضف قراءته بعد.
 لا يغيّر أي رقم بنفسه: الاعتماد بتعليق «/اعتماد» على الطلب (tools/apply_request.py).
 
 الاستخدام: python tools/update_requests.py [--dry-run] [--baseline]
@@ -27,6 +30,18 @@ def http_json(url, token=None, method='GET', body=None):
     if body is not None: req.add_header('Content-Type', 'application/json')
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.loads(r.read().decode() or 'null')
+
+
+def http_get(url):
+    """يعيد (الحالة، نوع المحتوى، النص) — 404 وما شابه تُعاد حالةً لا استثناءً."""
+    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (ov2040-release-watch)', 'Accept-Language': 'en'})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            ctype = r.headers.get('Content-Type', '')
+            raw = r.read(3_000_000)
+            return r.status, ctype, ('' if 'pdf' in ctype else raw.decode('utf-8', 'replace'))
+    except urllib.error.HTTPError as e:
+        return e.code, '', ''
 
 
 def fmt(i, v):
@@ -92,52 +107,118 @@ def ncsi_requests(cfg, data, pubs, state, baseline):
     return out
 
 
-# ---------------------------------------------------------------- 2) البنك الدولي
-def wb_series(ind, source):
-    url = f'https://api.worldbank.org/v2/country/OMN/indicator/{ind}?source={source}&format=json&per_page=80'
+# ---------------------------------------------------------------- 2) واجهات بيانات الجهات المُصدِرة
+# كل دالة جلب تعيد ({السنة: (القيمة، الترتيب)}, رابط البيانات)
+def wb_series(m):
+    url = f"https://api.worldbank.org/v2/country/OMN/indicator/{m['indicator']}?source={m.get('source', 2)}&format=json&per_page=80"
     res = http_json(url)
     rows = res[1] if isinstance(res, list) and len(res) > 1 and res[1] else []
-    return {int(r['date']): r['value'] for r in rows if r.get('value') is not None and str(r.get('date', '')).isdigit()}, url
+    return {int(r['date']): (r['value'], None) for r in rows if r.get('value') is not None and str(r.get('date', '')).isdigit()}, url
 
 
-def worldbank_requests(cfg, data, state, fetch=wb_series):
+def who_series(m):
+    q = f"$filter=SpatialDim eq 'OMN' and Dim1 eq '{m.get('dim1', 'SEX_BTSX')}'".replace(' ', '%20').replace("'", '%27')
+    url = f"https://ghoapi.azureedge.net/api/{m['indicator']}?{q}"
+    rows = (http_json(url) or {}).get('value') or []
+    return {int(r['TimeDim']): (r['NumericValue'], None) for r in rows
+            if r.get('NumericValue') is not None and str(r.get('TimeDim', '')).isdigit()}, url
+
+
+def oec_series(m):
+    url = (f"https://api-v2.oec.world/tesseract/data.jsonrecords?cube={m['cube']}&drilldowns=Country,Year"
+           f"&measures=ECI,ECI+Ranking&include=Country:{m['country']}")
+    rows = (http_json(url) or {}).get('data') or []
+    return {int(r['Year']): (r['ECI'], int(r['ECI Ranking']) if r.get('ECI Ranking') is not None else None)
+            for r in rows if r.get('ECI') is not None}, url
+
+
+FETCH = {'worldbank': wb_series, 'who': who_series, 'oec': oec_series}
+API_NAME = {'worldbank': 'واجهة بيانات البنك الدولي', 'who': 'واجهة بيانات منظمة الصحة العالمية (GHO)',
+            'oec': 'واجهة بيانات مرصد التعقيد الاقتصادي (OEC)'}
+
+
+def api_requests(cfg, data, state, fetch=None):
     out = []
     done = set(state.setdefault('wb_done', []))
-    for m in cfg['worldbank']:
-        code = m['code']; i = data.ind.get(code)
-        if not i: continue
-        try:
-            series, url = fetch(m['indicator'], m.get('source', 2))
-        except Exception as e:
-            print(f'  worldbank {m["indicator"]}: تعذر الجلب ({e})'); continue
-        if not series: continue
-        have = data.read.get(code, {})
-        props = []
-        for y in sorted(series):
-            v = round(float(series[y]), 4)
-            old = have.get(y)
-            if old is None or old[2] is None:
-                if y >= (data.last(code)[0] or 0): props.append({'year': y, 'v': v, 'old': None})
-            elif abs(old[2] - v) > 0.0006 * max(1, abs(v)):
-                props.append({'year': y, 'v': v, 'old': old[2]})
-        if not props: continue
-        key = f"wb:{code}:" + ','.join(f"{p['year']}={p['v']}" for p in props)
-        if key in done: continue
-        done.add(key)
-        src = f"{m['label']} — واجهة بيانات البنك الدولي ({m['indicator']})"
-        rows = '\n'.join(f"| {p['year']} | {fmt(i, p['old'])} | **{fmt(i, p['v'])}** |" for p in props)
-        body = (f"**طلب تحديث** للمؤشر **{code} — {i['name']}** من بيانات الجهة المُصدِرة مباشرة.\n\n"
-                f"| السنة | القيمة في التطبيق | القيمة لدى البنك الدولي |\n|---|---|---|\n{rows}\n\n"
-                f"- **المصدر:** {src}\n- **رابط البيانات:** {url.replace('format=json&', '')}\n\n"
-                "**للاعتماد:** اكتب تعليقاً: `/اعتماد` — فتُضاف القيم أعلاه إلى التطبيق ويُعاد بناء الإكسل وتسجيل التغيير.\n"
-                "لاعتماد سنة واحدة فقط: `/اعتماد " + code + " السنة القيمة`. للرفض: أغلق الطلب.\n\n"
-                + marker('worldbank', key, {'src': src, 'url': url, 'codes': [code],
-                                            'proposals': [{'code': code, 'year': p['year'], 'v': p['v']} for p in props]}))
-        yrs = [p['year'] for p in props]
-        ytxt = ', '.join(map(str, yrs)) if len(yrs) <= 4 else f'{yrs[0]}–{yrs[-1]}، {len(yrs)} سنة'
-        out.append({'title': f"طلب تحديث: {code} {i['name']} ({ytxt})",
-                    'body': body, 'labels': [LABEL_REQ], 'key': key})
+    for kind in ('worldbank', 'who', 'oec'):
+        for m in cfg.get(kind) or []:
+            code = m['code']; i = data.ind.get(code)
+            if not i: continue
+            try:
+                series, url = (fetch or FETCH[kind])(m)
+            except Exception as e:
+                print(f'  {kind} {code}: تعذر الجلب ({e})'); continue
+            print(f'  {kind} {code}: {len(series)} سنة' + (f' (آخرها {max(series)})' if series else ''))
+            if not series: continue
+            have = data.read.get(code, {})
+            props = []
+            for y in sorted(series):
+                v, r = series[y]; v = round(float(v), 4)
+                old = have.get(y)
+                if old is None or old[2] is None:
+                    if y >= (data.last(code)[0] or 0): props.append({'year': y, 'v': v, 'r': r, 'old': None})
+                elif abs(old[2] - v) > 0.0006 * max(1, abs(v)) or (r is not None and old[3] is not None and int(old[3]) != r):
+                    props.append({'year': y, 'v': v, 'r': r, 'old': old[2], 'old_r': old[3]})
+            if not props: continue
+            key = f"{'wb' if kind == 'worldbank' else kind}:{code}:" + ','.join(f"{p['year']}={p['v']}" + (f"#{p['r']}" if p['r'] else '') for p in props)
+            if key in done: continue
+            done.add(key)
+            src = f"{m['label']} — {API_NAME[kind]} ({m.get('indicator') or m.get('cube')})"
+            has_r = any(p['r'] is not None for p in props)
+            rk = lambda p, k: '' if not has_r else f" | {int(p[k]) if p.get(k) is not None else '—'}"
+            rows = '\n'.join(f"| {p['year']} | {fmt(i, p['old'])}{rk(p, 'old_r')} | **{fmt(i, p['v'])}**{rk(p, 'r')} |" for p in props)
+            head = ('| السنة | القيمة في التطبيق | الترتيب في التطبيق | القيمة لدى الجهة | الترتيب لدى الجهة |\n|---|---|---|---|---|'
+                    if has_r else '| السنة | القيمة في التطبيق | القيمة لدى الجهة المُصدِرة |\n|---|---|---|')
+            body = (f"**طلب تحديث** للمؤشر **{code} — {i['name']}** من بيانات الجهة المُصدِرة مباشرة.\n\n"
+                    + head + f"\n{rows}\n\n"
+                    f"- **المصدر:** {src}\n- **رابط البيانات:** {url.replace('format=json&', '')}\n\n"
+                    "**للاعتماد:** اكتب تعليقاً: `/اعتماد` — فتُضاف القيم أعلاه إلى التطبيق ويُعاد بناء الإكسل وتسجيل التغيير.\n"
+                    "لاعتماد سنة واحدة فقط: `/اعتماد " + code + " السنة القيمة`. للرفض: أغلق الطلب.\n\n"
+                    + marker(kind, key, {'src': src, 'url': url, 'codes': [code],
+                                         'proposals': [{'code': code, 'year': p['year'], 'v': p['v'], 'r': p['r']} for p in props]}))
+            yrs = [p['year'] for p in props]
+            ytxt = ', '.join(map(str, yrs)) if len(yrs) <= 4 else f'{yrs[0]}–{yrs[-1]}، {len(yrs)} سنة'
+            out.append({'title': f"طلب تحديث: {code} {i['name']} ({ytxt})", 'body': body, 'labels': [LABEL_REQ], 'key': key})
     state['wb_done'] = sorted(done)
+    return out
+
+
+# ---------------------------------------------------------------- 3) رصد الإصدار الجديد (جهات بلا واجهة بيانات)
+def watch_requests(cfg, data, state, get=None):
+    out = []
+    nxt = state.setdefault('watch_next', {}); seen = state.setdefault('watch_seen', {})
+    for w in cfg.get('release_watch') or []:
+        code = w['code']; i = data.ind.get(code)
+        if not i: continue
+        get_ = get or http_get
+        if w['kind'] == 'next_edition':      # صفحة الإصدار القادم: غير موجودة الآن، وظهورها = صدور الإصدار
+            y = int(nxt.get(code, w['next']))
+            url = w['url'].format(y=y)
+            try: st, ctype, txt = get_(url)
+            except Exception as e: print(f'  watch {code}: تعذر الفحص ({e})'); continue
+            hit = st == 200 and (not w.get('content_type') or w['content_type'] in ctype) and (not w.get('must_contain') or w['must_contain'] in txt)
+            print(f'  watch {code}: {url} → {st}{" ✓ صدر" if hit else ""}')
+            if not hit: continue
+            nxt[code] = y + int(w.get('step', 1))
+            key = f'watch:{code}:{y}'; what = f"{w['label']} {y}"
+        else:                                 # قيمة معروضة على صفحة الجهة: تغيّرها = إصدار جديد
+            url = w['url']
+            try: st, ctype, txt = get_(url)
+            except Exception as e: print(f'  watch {code}: تعذر الفحص ({e})'); continue
+            m = re.search(w['pattern'], txt or '')
+            print(f'  watch {code}: {url} → {st} القيمة {m.group(1) if m else "غير موجودة"}')
+            if st != 200 or not m: continue
+            val = m.group(1); prev = seen.get(code)
+            seen[code] = val
+            if prev is None or prev == val: continue
+            key = f'watch:{code}:{val}'; what = f"{w['label']}: تغيّرت من {prev} إلى {val}"
+        body = (f"**صدر إصدار جديد** يخص المؤشر **{code} — {i['name']}** (رُصد آلياً من موقع الجهة المُصدِرة).\n\n"
+                f"- **الجهة المُصدِرة:** {i.get('issuer') or '—'}\n- **ما رُصد:** {what}\n- **الرابط:** {url}\n"
+                f"- **آخر قراءة في التطبيق:** {data.cur_txt(code)}\n\n"
+                "راجع الإصدار على موقع الجهة، ثم اكتب تعليقاً:\n"
+                f"`/اعتماد {code} السنة القيمة` — ويمكن إضافة الترتيب بعد القيمة.\n\n"
+                + marker('watch', key, {'src': f"{i.get('issuer') or ''} — {what}".strip(' —'), 'url': url, 'codes': [code]}))
+        out.append({'title': f"إصدار جديد: {code} {i['name']} — {what}", 'body': body, 'labels': [LABEL_ALERT], 'key': key})
     return out
 
 
@@ -145,7 +226,7 @@ def worldbank_requests(cfg, data, state, fetch=wb_series):
 def due_requests(cfg, data, state, today):
     out = []
     done = set(state.setdefault('due_done', []))
-    wb_codes = {m['code'] for m in cfg['worldbank']}
+    wb_codes = {m['code'] for k in ('worldbank', 'who') for m in cfg.get(k) or []}   # OEC يبقى في التقويم احتياطاً
     for code, i in data.ind.items():
         if i.get('type') not in cfg['release_calendar']['types'] or code in wb_codes: continue
         if i.get('dup') or i.get('active') == 'لا': continue
@@ -187,7 +268,7 @@ def main():
     baseline = a.baseline or not state.get('ncsi_seen')
     pubs = (json.load(open(a.publications, encoding='utf-8')) if a.publications else http_json(cfg['hub_publications']))['publications']
     today = datetime.date.fromisoformat(a.today) if a.today else datetime.date.today()
-    reqs = ncsi_requests(cfg, data, pubs, state, baseline) + worldbank_requests(cfg, data, state) + due_requests(cfg, data, state, today)
+    reqs = ncsi_requests(cfg, data, pubs, state, baseline) + api_requests(cfg, data, state) + watch_requests(cfg, data, state) + due_requests(cfg, data, state, today)
     print(f'publications={len(pubs)} baseline={baseline} → {len(reqs)} طلب')
     for r in reqs: print(' •', r['labels'][0], '|', r['title'])
     if a.dry_run: return

@@ -48,7 +48,7 @@ def parse_commands(comment, req):
             props = (req or {}).get('proposals') or []
             if not props: raise ValueError('هذا الطلب لا يحتوي قيمة مقترحة؛ اكتب: /اعتماد الرمز السنة القيمة')
             for p in props:
-                try: out.append({'code': str(p['code']).upper(), 'year': int(p['year']), 'v': float(p['v']), 'r': None})
+                try: out.append({'code': str(p['code']).upper(), 'year': int(p['year']), 'v': float(p['v']), 'r': int(p['r']) if p.get('r') is not None else None})
                 except (KeyError, TypeError, ValueError): raise ValueError('القيمة المقترحة في الطلب غير صالحة؛ اكتب القيمة صراحة: /اعتماد الرمز السنة القيمة')
             continue
         m = ARGS.match(ln.translate(AR))
