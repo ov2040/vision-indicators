@@ -125,11 +125,25 @@ def who_series(m):
 
 
 def oec_series(m):
-    url = (f"https://api-v2.oec.world/tesseract/data.jsonrecords?cube={m['cube']}&drilldowns=Country,Year"
-           f"&measures=ECI,ECI+Ranking&include=Country:{m['country']}")
-    rows = (http_json(url) or {}).get('data') or []
-    return {int(r['Year']): (r['ECI'], int(r['ECI Ranking']) if r.get('ECI Ranking') is not None else None)
-            for r in rows if r.get('ECI') is not None}, url
+    """واجهة OEC العامة: تُجرَّب صيغ الاستعلام المعروفة بالترتيب، ويُطبع سبب فشل كل صيغة في السجل."""
+    cube, cc = m['cube'], m['country']
+    tries = [f"https://api-v2.oec.world/tesseract/data.jsonrecords?cube={cube}&drilldowns=Country,Year&measures=ECI,ECI+Ranking&include=Country:{cc}",
+             f"https://api-v2.oec.world/tesseract/data.jsonrecords?cube={cube}&drilldowns=Country,Year&measures=ECI&include=Country:{cc}",
+             f"https://api-v2.oec.world/tesseract/data.jsonrecords?cube={cube}&drilldowns=Country,Year&measures=ECI",
+             f"https://oec.world/api/olap-proxy/data.jsonrecords?cube={cube}&drilldowns=Country,Year&measures=ECI&Country={cc}",
+             f"https://oec.world/olap-proxy/data.jsonrecords?cube={cube}&drilldowns=Country,Year&measures=ECI&Country={cc}"]
+    errs = []
+    for url in tries:
+        try: res = http_json(url) or {}
+        except Exception as e: errs.append(f'{url.split("?")[0]} → {e}'); continue
+        rows = [r for r in (res.get('data') or []) if str(r.get('Country ID', r.get('Country', ''))).lower() in (cc, 'oman') or 'Country ID' not in r]
+        rows = [r for r in rows if r.get('ECI') is not None and str(r.get('Year', '')).isdigit()]
+        if 'Country ID' in (rows[0] if rows else {}): rows = [r for r in rows if str(r['Country ID']).lower() == cc]
+        if rows:
+            rk = lambda r: r.get('ECI Ranking', r.get('ECI Rank'))
+            return {int(r['Year']): (r['ECI'], int(rk(r)) if rk(r) is not None else None) for r in rows}, url
+        errs.append(f'{url.split("?")[0]} → لا بيانات ({str(res)[:120]})')
+    raise RuntimeError(' | '.join(errs))
 
 
 FETCH = {'worldbank': wb_series, 'who': who_series, 'oec': oec_series}
