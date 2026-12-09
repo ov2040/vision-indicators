@@ -15,7 +15,7 @@ const SITE = true;
 // (sessionStorage: تُمسح عند إغلاق التبويب) ويُعاد التحقق منه عند كل فتح للصفحة.
 const ADMIN_HASH = "797d79e2e6a37303672285958874e592ffbf9a0ee9eb201d0969a9750400eab3";
 async function sha256(t){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(v => v.toString(16).padStart(2, "0")).join(""); }
-const BUILD = "ov-ar-12052300";   // يُستبدل عند البناء برقم النسخة   // true في نسخة GitHub Pages: البيانات تُقرأ من data/dataset.json
+const BUILD = "ov-card-12091200";   // يُستبدل عند البناء برقم النسخة   // true في نسخة GitHub Pages: البيانات تُقرأ من data/dataset.json
 const MQ = window.matchMedia ? window.matchMedia("(max-width:860px)") : {matches:false};
 const isMobile = () => !!MQ.matches;
 
@@ -52,6 +52,7 @@ function applyRole(){
   $("#role").textContent = a ? "الإدارة" : ""; $("#role").hidden = !a; $("#role").classList.toggle("admin", a);
 }
 let RAW = [], BY = {}, YMIN = 2010, KIDS = {};
+let CARDS = {};   // البطاقات الوصفية (data/cards.json): التعريف، طريقة الاحتساب، المصادر، منهجية خط الأساس والمستهدفات
 
 const num = v => { if (v == null || v === "") return null; if (typeof v === "number") return isFinite(v) ? v : null;
   const t = String(v).trim().replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace("٫",".").replace(/,/g,"").replace("%","");
@@ -458,6 +459,45 @@ function textBlocks(x){
   if (nts.length) h += `<details><summary>ملاحظات تفسيرية سنوية (${nts.length})${pubSrc(x.notes[0].s || "بطاقة المؤشر") ? " · المصدر: " + esc(x.notes[0].s) : ""}</summary>${nts.map(n => `<p class="small" style="margin:6px 0"><b>${n.y}:</b> ${esc(n.t)}</p>`).join("")}</details>`;
   return h ? `<div class="sec"><h3>خصائص ومعلومات من مصادر معتمدة</h3>${h}</div>` : "";
 }
+
+/* ================= البطاقة الوصفية ================= */
+const cardOf = x => CARDS[x.id] || (x.parent && CARDS[x.parent]) || null;
+const paraHTML = arr => (arr || []).map(t => `<p class="small" style="margin:4px 0;line-height:1.85">${escB(t)}</p>`).join("");
+function cardHTML(x){
+  const c = cardOf(x), adm = isAdmin();
+  if (!c) return `<div class="sec"><h3>البطاقة الوصفية</h3><div class="small muted">لا تتوفر بطاقة وصفية تفصيلية لهذا المؤشر بعد. المعلومات المتاحة في تبويب «المصدر».</div></div>`;
+  if (c.admin_only && !adm) return `<div class="sec"><h3>البطاقة الوصفية</h3><div class="small muted">البطاقة الوصفية لهذا المؤشر قيد المراجعة، وستُعرض عند اعتمادها. المعلومات المتاحة في تبويب «المصدر».</div></div>`;
+  const facts = [["وحدة القياس", c.unit], ["دورية القياس", c.freq], ["اتجاه الأفضلية", c.polarity], ["الهيكل", c.struct],
+    ["جهة الاحتساب والإصدار", c.issuer], ["مصدر البيانات", c.data_src], ["الجهة المعنية بتحقيق المؤشر", c.owner],
+    ["الجهات الداعمة", c.support], ["متابعة المؤشر وتحليله", c.monitor]].filter(f => f[1]);
+  let h = `<div class="sec"><div class="hd"><h3>${esc(c.title || x.name)}</h3>${adm && c.ref ? `<span class="pill2">المرجع: ${esc(c.ref)}${c.ref_date ? " · " + esc(c.ref_date) : ""}</span>` : ""}</div>`;
+  if (adm && c.admin_flag) h += `<div class="msg warn">تُعرض هذه البطاقة للمسؤول فقط حتى المواءمة: ${esc(c.admin_flag)}</div>`;
+  if (c.def) h += `<div><b style="font-size:13px">التعريف</b><div class="small" style="white-space:pre-line;margin-top:3px;line-height:1.85">${escB(c.def)}</div></div>`;
+  if (c.formula) h += `<div><b style="font-size:13px">طريقة الاحتساب</b><div class="calc" style="white-space:pre-line;margin-top:4px">${escB(c.formula)}</div></div>`;
+  if (facts.length) h += `<dl class="facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd style="white-space:pre-line">${escB(v)}</dd>`).join("")}</dl>`;
+  h += `</div>`;
+  if (c.components && c.components.length){
+    const rows = c.components.map(a => {
+      const its = a.items || [];
+      return its.map((it, j) => `<tr>${j === 0 ? `<td rowspan="${its.length}" style="vertical-align:top"><b>${esc(a.axis)}</b>${a.w != null ? `<div class="small muted">وزن المحور ${fmtN(a.w, a.w % 1 ? 1 : 0)}%</div>` : ""}</td>` : ""}<td class="small">${esc(it[0])}</td><td class="n small">${it[1] != null ? fmtN(it[1], it[1] % 1 ? 1 : 0) + "%" : "—"}</td></tr>`).join("");
+    }).join("");
+    const anyW = c.components.some(a => (a.items || []).some(it => it[1] != null));
+    h += `<div class="sec"><h3>مكوّنات المؤشر</h3><div class="tablewrap"><table><thead><tr><th>المحور</th><th>المؤشر الفرعي</th><th>${anyW ? "الوزن من المؤشر" : "الوزن"}</th></tr></thead><tbody>${rows}</tbody></table></div>${c.weights_note ? `<div class="small muted" style="line-height:1.8">${esc(c.weights_note)}</div>` : ""}</div>`;
+  }
+  if (c.levels) h += `<div class="sec"><h3>مستويات التصنيف</h3><div class="tablewrap"><table><thead><tr><th>النطاق</th><th>المستوى</th><th>الوصف</th></tr></thead><tbody>${c.levels.map(l => `<tr><td class="n">${esc(l[0])}</td><td><b>${esc(l[1])}</b></td><td class="small">${esc(l[2])}</td></tr>`).join("")}</tbody></table></div></div>`;
+  const blocks = [["منهجية تحديد خط الأساس", c.base_method], ["منهجية الاحتساب التفصيلية", c.calc_method]];
+  const tmOk = c.target_method && c.target_method.length && (!c.target_conflict || adm);
+  if (tmOk) blocks.push(["منهجية وضع المستهدفات", c.target_method]);
+  if (c.calib && c.calib.length) blocks.push(["المعايرة الدولية", c.calib]);
+  const bl = blocks.filter(b => b[1] && b[1].length);
+  if (bl.length) h += `<div class="sec"><h3>المنهجية كما وردت في البطاقة الوصفية</h3>${bl.map(([t, v], i) => `<details ${i === 0 && v.join("").length < 500 ? "open" : ""}><summary><b style="font-size:13px">${t}</b></summary>${t === "منهجية وضع المستهدفات" && c.target_conflict ? `<div class="msg warn" style="margin:6px 0">مستهدفات البطاقة تختلف عن المستهدفات المعروضة (للمسؤول فقط): ${esc(c.target_conflict.join(" · "))}</div>` : ""}${paraHTML(v)}</details>`).join("")}</div>`;
+  if (adm){
+    const t = c.card_targets ? Object.entries(c.card_targets).map(([y, v]) => `${y}: ${v}`).join(" · ") : "";
+    const ad = [c.card_base ? "خط الأساس في البطاقة: " + c.card_base : "", t ? "المستهدفات في البطاقة: " + t : "", c.data_year ? "سنة البيان: " + c.data_year : "", c.flow ? "آلية تدفق البيانات: " + c.flow : ""].filter(Boolean);
+    if (ad.length || (c.admin_notes || []).length) h += `<div class="evalbox"><h3 style="font-size:14px">للمسؤول: ما ورد في البطاقة من أرقام وملاحظات</h3>${ad.map(a => `<div class="small" style="white-space:pre-line">${esc(a)}</div>`).join("")}${(c.admin_notes || []).length ? `<details><summary class="small">ملاحظات الجهة (${c.admin_notes.length})</summary>${paraHTML(c.admin_notes)}</details>` : ""}</div>`;
+  }
+  return h;
+}
 function openDrawer(id, target){
   const x = BY[id]; if (!x){ closeDrawer(); return; }
   const a = ST.assess[x.id], p = x.p, cr = calcRange();
@@ -473,7 +513,7 @@ function openDrawer(id, target){
     <div class="dh"><div><div class="small muted">${esc(x.axis)} ‹ ${esc(x.priority)}</div><h2 style="font-size:18px">${esc(x.name)}</h2><div class="small muted"><span class="code">${x.id}</span> · ${x.set==="updated"?"مؤشرات الرؤية":"المؤشرات المساندة"}${x.intl?" · دولي":""} · <span class="age ${(x.relOk ? "" : ageCls(x.age))}">آخر بيانات ${ageTxt(x.age)}</span></div></div>
       <div style="display:flex;gap:6px">${shareBtns(x.id)}<button class="btn" data-close aria-label="إغلاق">✕</button></div></div>
     <div class="db">
-      <div class="itabs" role="tablist">${["الملخص","القراءات","المنهجية","المصدر"].map((n, i) => `<button role="tab" data-itab="${i}" aria-selected="${(ST.indTab||0) === i}">${n}</button>`).join("")}</div>
+      <div class="itabs" role="tablist">${["الملخص","القراءات","المنهجية",`البطاقة<span class="tlg"> الوصفية</span>`,"المصدر"].map((n, i) => `<button role="tab" data-itab="${i}" aria-selected="${(ST.indTab||0) === i}">${n}</button>`).join("")}</div>
       <div data-tabp="0" ${(ST.indTab||0) !== 0 ? "hidden" : ""}>
       <div class="small muted">فترة العرض ${ST.from}–${ST.to} · فترة الحساب ${isFinite(cr.calcFrom) ? cr.calcFrom + "–" + cr.calcTo : "كل السنوات"} · المستهدف ${ST.ty}</div>
       ${x.kids ? kidsHTML(x) : `
@@ -502,10 +542,13 @@ function openDrawer(id, target){
       ${vIss.length?`<div class="sec"><h3>صلاحية البيانات</h3><ul class="list">${vIss.map(i=>`<li>${esc(i.t)}</li>`).join("")}</ul></div>`:""}
       </div>
       <div data-tabp="3" ${(ST.indTab||0) !== 3 ? "hidden" : ""}>
+      ${cardHTML(x)}
+      </div>
+      <div data-tabp="4" ${(ST.indTab||0) !== 4 ? "hidden" : ""}>
       <dl class="facts">
         <dt>الجهة المالكة</dt><dd>${esc(x.owner||"—")}</dd><dt>جهة الإصدار</dt><dd>${esc(x.issuer||"—")}</dd>
         <dt>مصدر البيانات</dt><dd>${escB(pubSrc(x.src)||x.issuer||"—")}</dd><dt>دورية التحديث</dt><dd>${esc(x.freq||"—")}</dd>
-        <dt>طريقة الحساب</dt><dd>${esc(x.methodText||"—")}</dd><dt>الوحدة · الاتجاه</dt><dd>${esc(x.unit)} · ${x.dir==="down"?"الانخفاض أفضل":"الارتفاع أفضل"}</dd>
+        <dt>طريقة الحساب</dt><dd style="white-space:pre-line">${esc(((c0 => c0 && c0.formula && (!c0.admin_only || isAdmin()) ? c0.formula : null)(cardOf(x))) || x.methodText || "—")}</dd><dt>الوحدة · الاتجاه</dt><dd>${esc(x.unit)} · ${x.dir==="down"?"الانخفاض أفضل":"الارتفاع أفضل"}</dd>
         <dt>طريقة حساب التقدّم</dt><dd>${methTxt(x.method)}</dd><dt>نوع التجميع</dt><dd>${esc(x.aggLabel||"غير محدد")}</dd>
       </dl>
       ${textBlocks(x)}
@@ -1416,11 +1459,13 @@ if (!IN_HOST && /^https?:$/.test(location.protocol) && typeof fetch === "functio
     if (ds && Array.isArray(ds.indicators)){ ST.ds = ds; ST.dsSource = "file"; buildModel(ds); stamp(); readHash(); }
     else if (SITE){ $("#sub").textContent = "تعذر تحميل البيانات"; toast("تعذر تحميل البيانات. تحقق من الاتصال ثم أعد فتح التطبيق."); }
   }).catch(() => { if (SITE){ $("#sub").textContent = "تعذر تحميل البيانات"; toast("تعذر تحميل البيانات. تحقق من الاتصال ثم أعد فتح التطبيق."); } });
+  // البطاقات الوصفية: ملف مستقل عن البيانات حتى لا يتأثر بمسار تحديث القراءات (Excel / طلبات التحديث)
+  fetch("data/cards.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : null).then(j => { if (j && j.cards){ CARDS = j.cards; if (ST.page === "ind" || !$("#drawer").hidden) readHash(); } }).catch(() => {});
 }
 /* ================= PWA: تثبيت، عمل بلا اتصال، تحديث تلقائي ================= */
 if (SITE && "serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
   const had = !!navigator.serviceWorker.controller;
-  let REG = null, reloading = false;
+  let REG = null, reloading = false, SEEN_BUILD = null;   // رقم النسخة عند فتح الصفحة؛ يُعاد التحميل فقط إذا تغيّر بعدها
   const reloadOnce = () => { if (reloading) return; reloading = true; try { sessionStorage.setItem("ovd-updated", "1"); } catch(_){} location.reload(); };
   navigator.serviceWorker.register("sw.js").then(reg => { REG = reg; }).catch(() => {});
   // نسخة جديدة من عامل الخدمة أخذت التحكم ← إعادة تحميل مرة واحدة لعرض الصفحة الجديدة
@@ -1428,7 +1473,7 @@ if (SITE && "serviceWorker" in navigator && /^https?:$/.test(location.protocol))
   // آيفون يستأنف التطبيق المثبّت من الذاكرة دون إعادة تحميل؛ لذلك نفحص رقم النسخة عند الفتح وعند كل عودة للتطبيق
   const checkVersion = () => {
     if (REG) REG.update().catch(() => {});
-    fetch("version.json?t=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(v => { if (v && v.build && v.build !== BUILD) reloadOnce(); }).catch(() => {});
+    fetch("version.json?t=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(v => { if (!v || !v.build) return; if (SEEN_BUILD == null){ SEEN_BUILD = v.build; return; } if (v.build !== SEEN_BUILD) reloadOnce(); }).catch(() => {});
   };
   checkVersion();
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkVersion(); });

@@ -54,6 +54,7 @@
 | `js/xlsx-worker.js` · `lib/xlsx.full.min.js` | قراءة ملفات Excel المرفوعة داخل عامل معزول |
 | `fonts/` | الخطوط مستضافة داخل المستودع (بلا طلبات لجهات خارجية) |
 | `data/dataset.json` | كل البيانات: المؤشرات والقراءات والمستهدفات |
+| `data/cards.json` | البطاقات الوصفية (تبويب «البطاقة الوصفية»): التعريف، طريقة الاحتساب، الجهات، المكونات والأوزان، ومنهجية خط الأساس والمستهدفات. ملف مستقل لا يتأثر بتحديث القراءات؛ البطاقة التي تخالف تعريفاتها السلسلة المعروضة (`admin_only`) أو مستهدفاتها (`target_conflict`) تُعرض كاملة للمسؤول فقط |
 | `reports.html` · `js/reports.js` · `reports/builder.js` · `lib/pptxgen.bundle.js` | صفحة الدوريات ومولّد شرائح PowerPoint |
 | `config/indicator_sources.json` · `tools/update_requests.py` · `tools/apply_request.py` · `requests/state.json` | ربط المؤشرات بمصادرها، مولّد طلبات التحديث، آلية الاعتماد بتعليق، وحالة الرصد |
 | `excel/vision2040-indicators.xlsx` | لوحة الإكسل المحمية، تُبنى تلقائياً من `dataset.json` (لا تُعدَّل يدوياً) |
