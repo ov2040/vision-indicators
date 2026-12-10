@@ -186,6 +186,16 @@ form.upd input{border:1px solid var(--line);background:var(--bg);border-radius:8
 .sum div{background:var(--bg);border-radius:10px;padding:10px}
 .sum b{display:block;font-family:var(--f-display);font-size:22px}
 .msg{font-size:13px;padding:8px 12px;border-radius:8px}
+.nsteps{list-style:none;display:flex;gap:4px;margin:10px 0;padding:0;counter-reset:n}
+.nstep{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;position:relative;font-size:12px;color:var(--muted)}
+.nstep:not(:last-child)::after{content:"";position:absolute;top:13px;inset-inline-start:calc(50% + 15px);inset-inline-end:calc(-50% + 15px);height:2px;background:var(--line)}
+.nstep.done:not(:last-child)::after{background:var(--accent)}
+.nstep .dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;border:2px solid var(--line);background:var(--surface)}
+.nstep.done .dot{background:var(--accent);border-color:var(--accent);color:#fff}
+.nstep.now .dot{border-color:var(--sand);color:var(--sand);box-shadow:0 0 0 3px color-mix(in srgb,var(--sand) 25%,transparent)}
+.nstep.now{color:var(--ink);font-weight:700}
+.nstep .lbl{line-height:1.35}
+@media (max-width:420px){.nstep{font-size:10.5px}.nstep .dot{width:22px;height:22px}.nstep:not(:last-child)::after{top:11px}}
 .msg.ok{background:var(--good-bg);color:var(--good)} .msg.warn{background:#fbf1db;color:#9a6a08} .msg.bad{background:var(--bad-bg);color:var(--bad)}
 ul.list{margin:0;padding-inline-start:20px;font-size:13px;max-height:260px;overflow:auto}
 .formula{font-size:12.5px;color:var(--muted);background:var(--bg);border-radius:10px;padding:10px 12px}

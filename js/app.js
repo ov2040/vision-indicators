@@ -83,6 +83,7 @@ function buildModel(ds){
       parent: i.parent || null, grade: i.grade || null, subject: i.subject || null,
       stage: i.stage === "قيد التطوير" ? "dev" : i.stage === "قيد التحقق" ? "verify" : null, stageNote: i.stage_note || null,
       rel: {last: i.rel_last || null, date: i.rel_date || null, next: i.rel_next || null, due: i.rel_due || null, note: i.rel_note || null, src: i.rel_src || null},
+      ncsi: i.ncsi_step ? {step: +i.ncsi_step, year: i.ncsi_year || null, note: i.ncsi_note || null, asof: i.ncsi_asof || null} : null,
     };
     // «قيد التطوير»: المستهدف لم يُعتمد بعد، فلا يُعرض ولا يُحسب (القيم تبقى محفوظة في ملف البيانات)
     if (o.stage === "dev") { o.t30n = null; o.range = null; o.t30r = null; o.t40 = null; o.t30text = "يُحدَّد لاحقاً"; o.series = o.series.map(r => ({...r, p: null})).filter(r => r.v != null || r.r != null); }
@@ -154,6 +155,19 @@ function releaseHTML(x){
     <div class="tiles">${tile("الدورية", fq)}${tile("آخر قراءة في اللوحة", last ? last.y : "—")}${tile("آخر إصدار من الجهة", esc(r.last || "—"))}${tile("الإصدار القادم", esc(r.next || "—") + (d ? `<div class="small muted">${AR_M[d.getMonth()]} ${d.getFullYear()}</div>` : ""))}</div>
     ${pubTxt(r.note) ? `<div class="msg warn">${esc(pubTxt(r.note))}</div>` : ""}
     ${safeUrl(r.src) ? `<div class="small muted">المصدر: <a href="${esc(safeUrl(r.src))}" target="_blank" rel="noopener noreferrer">${esc(r.src.replace(/^https?:\/\//, "").split("/")[0])}</a></div>` : ""}</div>`;
+}
+/* ================= مراحل البيان قبل إعلانه (المؤشرات الوطنية) ================= */
+const NCSI_STEPS = ["توافق المنهجية", "اعتماد المنهجية", "جمع البيانات واحتسابها", "بيان مبدئي", "بيان صادر"];
+const NCSI_NOW = ["المنهجية قيد التوافق", "المنهجية معتمدة", "قيد الاحتساب", "بيان مبدئي", "بيان صادر"];
+function ncsiHTML(x){
+  const n = x.ncsi; if (!n || x.intl || !(n.step >= 1 && n.step <= 5)) return "";
+  const asof = relDay(n.asof), dt = asof ? `${asof.getDate()} ${AR_M[asof.getMonth()]} ${asof.getFullYear()}` : "";
+  const li = NCSI_STEPS.map((t, k) => { const i = k + 1, st = i < n.step || n.step === 5 ? "done" : i === n.step ? "now" : "next";
+    return `<li class="nstep ${st}"${st === "now" ? ' aria-current="step"' : ""}><span class="dot" aria-hidden="true">${st === "done" ? "✓" : i}</span><span class="lbl">${t}</span></li>`; }).join("");
+  return `<div class="sec"><div class="hd"><h3>مراحل البيان قبل إعلانه${n.year ? ` · بيان ${n.year}` : ""}</h3><span class="cat ${n.step === 5 ? "c-on_track" : "c-review"}">${NCSI_NOW[n.step - 1]}</span></div>
+    <ol class="nsteps" aria-label="مراحل البيان">${li}</ol>
+    ${pubTxt(n.note) ? `<div class="msg warn">إفادة المركز: ${esc(pubTxt(n.note))}</div>` : ""}
+    <div class="small muted">يمر البيان الوطني بهذه المراحل لدى المركز الوطني للإحصاء والمعلومات والجهات المنتجة قبل إعلانه. المرحلة الحالية حسب الموقف التنفيذي الصادر عن المركز${dt ? " بتاريخ " + dt : ""}.</div></div>`;
 }
 /* ================= release calendar ================= */
 const relStop = x => /^متوقف/.test((x.rel && x.rel.next) || "");
@@ -530,6 +544,7 @@ function openDrawer(id, target){
           <div class="tile"><small>المعدل الفعلي</small><b class="num" style="font-size:14px">${N(rateTxt(x, p.actual))}</b></div><div class="tile"><small>المعدل المطلوب</small><b class="num" style="font-size:14px">${N(rateTxt(x, p.required))}</b></div><div class="tile"><small>الأهلية</small><b style="font-size:14px"><span class="lv lv${x.el.level}">${x.el.level}</span> ${LV_LABEL[x.el.level]}</b></div></div>
       </div>
       `}
+      ${ncsiHTML(x)}
       ${releaseHTML(x)}
       </div>
       <div data-tabp="1" ${(ST.indTab||0) !== 1 ? "hidden" : ""}>
@@ -634,9 +649,9 @@ function exportResults(){
 }
 
 /* ================= excel: export template ================= */
-const IND_COLS = [["code","الرمز"],["set","المجموعة"],["axis","المحور"],["priority","الأولوية"],["name","اسم المؤشر"],["type","نوع المؤشر"],["unit","الوحدة"],["dir","اتجاه الأفضلية"],["base","خط الأساس"],["t30","مستهدف 2030"],["t30hi","مستهدف 2030 - الحد الأعلى"],["t30rank","مستهدف 2030 (ترتيب)"],["t40","مستهدف 2040"],["t30text","نص المستهدف في البطاقة"],["owner","مالك المؤشر"],["issuer","جهة الإصدار"],["src","مصدر البيانات"],["freq","الدورية"],["method","طريقة الاحتساب"],["active","فعّال"],["dup","مقابله في مؤشرات الرؤية"],["parent","المؤشر الرئيسي"],["rel_last","آخر إصدار من الجهة"],["rel_date","تاريخ آخر إصدار (سنة-شهر-يوم)"],["rel_next","الإصدار القادم"],["rel_due","موعد الإصدار القادم (سنة-شهر)"],["rel_note","ملاحظة الإصدار"],["rel_src","رابط الجهة المصدرة"],["grade","المكوّن"],["subject","البند"],["stage","مرحلة المؤشر (قيد التطوير / قيد التحقق)"],["stage_note","سبب المرحلة"],
+const IND_COLS = [["code","الرمز"],["set","المجموعة"],["axis","المحور"],["priority","الأولوية"],["name","اسم المؤشر"],["type","نوع المؤشر"],["unit","الوحدة"],["dir","اتجاه الأفضلية"],["base","خط الأساس"],["t30","مستهدف 2030"],["t30hi","مستهدف 2030 - الحد الأعلى"],["t30rank","مستهدف 2030 (ترتيب)"],["t40","مستهدف 2040"],["t30text","نص المستهدف في البطاقة"],["owner","مالك المؤشر"],["issuer","جهة الإصدار"],["src","مصدر البيانات"],["freq","الدورية"],["method","طريقة الاحتساب"],["active","فعّال"],["dup","مقابله في مؤشرات الرؤية"],["parent","المؤشر الرئيسي"],["rel_last","آخر إصدار من الجهة"],["rel_date","تاريخ آخر إصدار (سنة-شهر-يوم)"],["rel_next","الإصدار القادم"],["rel_due","موعد الإصدار القادم (سنة-شهر)"],["rel_note","ملاحظة الإصدار"],["rel_src","رابط الجهة المصدرة"],["grade","المكوّن"],["subject","البند"],["stage","مرحلة المؤشر (قيد التطوير / قيد التحقق)"],["stage_note","سبب المرحلة"],["ncsi_step","مرحلة البيان لدى المركز (1 توافق المنهجية … 5 بيان صادر)"],["ncsi_year","سنة البيان"],["ncsi_note","إفادة المركز"],["ncsi_asof","تاريخ إفادة المركز (سنة-شهر-يوم)"],
   ["calc","طريقة حساب التقدم"],["agg","نوع التجميع"],["cap","سقف أهلية التحليل"],["approval","حالة الاعتماد المنهجي"],["challenges","التحديات"],["explain","ملاحظات تفسيرية"],["initiatives","المبادرات المرتبطة"],["factors","العوامل المؤثرة (البطاقة)"],["supporting","المؤشرات المساندة (البطاقة)"],["risk","تقدير عدم التحقق (البطاقة)"]];
-const NUM_KEYS = new Set(["base","t30","t30hi","t30rank","t40"]);
+const NUM_KEYS = new Set(["base","t30","t30hi","t30rank","t40","ncsi_step","ncsi_year"]);
 const RD_COLS = ["الرمز","اسم المؤشر (للعرض فقط)","السنة","القيمة","الترتيب","المصدر","نوع القراءة","انقطاع السلسلة (تغيير التعريف)","موثوقية المصدر","ملاحظة"];
 const LISTS = { calc:["Linear","CAGR"], agg:Object.values(E.AGG), cap:Object.values(E.CAPS), approval:["قيد المراجعة","معتمد","مرفوض"], kind:["فعلية","تقديرية","أولية"], rel:["عالية","متوسطة","منخفضة","غير مقيّمة"] };
 let DL = null;
