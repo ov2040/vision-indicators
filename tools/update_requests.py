@@ -240,7 +240,7 @@ def watch_requests(cfg, data, state, get=None):
 def due_requests(cfg, data, state, today):
     out = []
     done = set(state.setdefault('due_done', []))
-    wb_codes = {m['code'] for k in ('worldbank', 'who') for m in cfg.get(k) or []}   # OEC يبقى في التقويم احتياطاً
+    wb_codes = {m['code'] for k in ('worldbank', 'who', 'oec') for m in cfg.get(k) or []}
     for code, i in data.ind.items():
         if i.get('type') not in cfg['release_calendar']['types'] or code in wb_codes: continue
         if i.get('dup') or i.get('active') == 'لا': continue

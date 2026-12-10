@@ -203,13 +203,6 @@
       "url": "https://timss{y}.org/results",
       "must_contain": "Oman",
       "label": "نتائج TIMSS"
-    },
-    {
-      "code": "U-11",
-      "kind": "page_value",
-      "url": "https://www.topuniversities.com/universities/sultan-qaboos-university",
-      "pattern": "#\\s*=?\\s*(\\d+)\\s*QS World University Rankings",
-      "label": "ترتيب جامعة السلطان قابوس في تصنيف QS"
     }
   ],
   "release_calendar": {
