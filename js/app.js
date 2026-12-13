@@ -15,7 +15,7 @@ const SITE = true;
 // (sessionStorage: تُمسح عند إغلاق التبويب) ويُعاد التحقق منه عند كل فتح للصفحة.
 const ADMIN_HASH = "797d79e2e6a37303672285958874e592ffbf9a0ee9eb201d0969a9750400eab3";
 async function sha256(t){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(v => v.toString(16).padStart(2, "0")).join(""); }
-const BUILD = "ov-dev-12130400";   // يُستبدل عند البناء برقم النسخة   // true في نسخة GitHub Pages: البيانات تُقرأ من data/dataset.json
+const BUILD = "ov-card-12131000";   // يُستبدل عند البناء برقم النسخة   // true في نسخة GitHub Pages: البيانات تُقرأ من data/dataset.json
 const MQ = window.matchMedia ? window.matchMedia("(max-width:860px)") : {matches:false};
 const isMobile = () => !!MQ.matches;
 
