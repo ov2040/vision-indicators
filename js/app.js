@@ -15,7 +15,7 @@ const SITE = true;
 // (sessionStorage: تُمسح عند إغلاق التبويب) ويُعاد التحقق منه عند كل فتح للصفحة.
 const ADMIN_HASH = "797d79e2e6a37303672285958874e592ffbf9a0ee9eb201d0969a9750400eab3";
 async function sha256(t){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(v => v.toString(16).padStart(2, "0")).join(""); }
-const BUILD = "ov-card-12091200";   // يُستبدل عند البناء برقم النسخة   // true في نسخة GitHub Pages: البيانات تُقرأ من data/dataset.json
+const BUILD = "ov-dev-12130400";   // يُستبدل عند البناء برقم النسخة   // true في نسخة GitHub Pages: البيانات تُقرأ من data/dataset.json
 const MQ = window.matchMedia ? window.matchMedia("(max-width:860px)") : {matches:false};
 const isMobile = () => !!MQ.matches;
 
@@ -904,11 +904,13 @@ function knownPriorities(){ const m = new Map(); RAW.forEach(x => { if (!m.has(x
 function renderOverview(){
   renderRelStrip();
   const list = RAW.filter(inSet), tot = stats(list), c = tot.counts;
+  // قيد التطوير نوعان: مؤشر جديد لم تصدر له بيانات، ومؤشر له قراءات بانتظار اعتماد مستهدفاته
+  const devNew = list.filter(x => x.cat === "dev" && !x.kids && !x.series.some(s => s.v != null || s.r != null)).length;
   $("#ov-meta").textContent = `${ST.set === "updated" ? "مؤشرات الرؤية" : "المؤشرات المساندة"} · مستهدف ${ST.ty}`;
   $("#ov-tot").innerHTML = `<div class="k"><b class="num">${list.length}</b><span>مؤشراً</span></div>
     <div class="k"><b class="num" style="color:var(--k-on)">↑ ${c.on_track}</b><span>على المسار</span></div>
     <div class="k"><b class="num" style="color:var(--k-back)">↓ ${c.backwards}</b><span>يتراجع</span></div>
-    <div class="full">${stackBar(list)}<div class="rest"><span><i class="dot" style="background:var(--k-needs)"></i><b>${c.needs}</b> ${E.CAT.needs.ar}</span><span><i class="dot" style="background:var(--k-break)"></i><b>${c.breakthrough}</b> ${E.CAT.breakthrough.ar}</span><span><i class="dot" style="background:var(--k-na)"></i><b>${c.stalled + c.na}</b> ثابت أو لا يُصنَّف</span><span><i class="dot" style="background:var(--k-back)"></i><b>${c.review}</b> قيد التحقق</span><span><i class="dot" style="background:var(--k-dev)"></i><b>${c.dev}</b> قيد التطوير</span></div></div>`;
+    <div class="full">${stackBar(list)}<div class="rest"><span><i class="dot" style="background:var(--k-needs)"></i><b>${c.needs}</b> ${E.CAT.needs.ar}</span><span><i class="dot" style="background:var(--k-break)"></i><b>${c.breakthrough}</b> ${E.CAT.breakthrough.ar}</span><span><i class="dot" style="background:var(--k-na)"></i><b>${c.stalled + c.na}</b> ثابت أو لا يُصنَّف</span><span><i class="dot" style="background:var(--k-back)"></i><b>${c.review}</b> قيد التحقق</span><span><i class="dot" style="background:var(--k-dev)"></i><b>${c.dev}</b> قيد التطوير${c.dev ? ` <span class="small muted">(${devNew} ${devNew === 1 ? "مؤشر جديد" : "مؤشرات جديدة"} · ${c.dev - devNew} بانتظار المستهدفات)</span>` : ""}</span></div></div>`;
   const allP = allPriorities();
   $("#ov-cards").innerHTML = knownPriorities().map(([a, p]) => {
     const ai = AXES.indexOf(a), items = list.filter(x => x.priority === p), s = stats(items), k = allP.findIndex(q => q[1] === p);
