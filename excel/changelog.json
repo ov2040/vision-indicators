@@ -4774,5 +4774,65 @@
   "source": "المركز الوطني للإحصاء والمعلومات (استطلاع) — الموقف التنفيذي لمؤشرات رؤية عُمان 2040، المركز الوطني للإحصاء والمعلومات (3 ديسمبر 2026)",
   "by": "ov2040",
   "note": null
+ },
+ {
+  "date": "2026-12-13",
+  "code": "U-20",
+  "series": null,
+  "year": null,
+  "old": null,
+  "new": null,
+  "type": "تحديث بيانات وصفية",
+  "source": null,
+  "by": "Claude",
+  "note": "تغيّر: unit"
+ },
+ {
+  "date": "2026-12-13",
+  "code": "U-40",
+  "series": null,
+  "year": null,
+  "old": null,
+  "new": null,
+  "type": "تحديث بيانات وصفية",
+  "source": null,
+  "by": "Claude",
+  "note": "تغيّر: unit"
+ },
+ {
+  "date": "2026-12-13",
+  "code": "U-39",
+  "series": null,
+  "year": null,
+  "old": "85%",
+  "new": null,
+  "type": "تحديث مستهدف",
+  "source": null,
+  "by": "Claude",
+  "note": "مستهدف 2030"
+ },
+ {
+  "date": "2026-12-13",
+  "code": "U-39",
+  "series": null,
+  "year": null,
+  "old": "85%",
+  "new": null,
+  "type": "تحديث مستهدف",
+  "source": null,
+  "by": "Claude",
+  "note": "مستهدف 2040"
+ },
+ {
+  "date": "2026-12-13",
+  "code": "U-32",
+  "series": "فعلي",
+  "year": 2023,
+  "old": "21.1%",
+  "new": "21.05%",
+  "type": "تصحيح قراءة",
+  "source": "منظومة السجلات الوطنية (سجلات إدارية) — الموقف التنفيذي لمؤشرات رؤية عُمان 2040، المركز الوطني للإحصاء والمعلومات (3 ديسمبر 2026)",
+  "by": "Claude",
+  "note": null
  }
 ]
