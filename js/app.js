@@ -710,7 +710,8 @@ function parseWorkbook(wb){
     if (!AXES.includes(o.axis)) Er.push(`${at}: المحور «${o.axis||""}» غير معروف.`);
     if (!o.priority) Er.push(`${at}: الأولوية فارغة.`);
     if (!o.name) Er.push(`${at}: اسم المؤشر فارغ.`);
-    if (!["%","رقم","ترتيب"].includes(o.unit)) Er.push(`${at}: الوحدة يجب أن تكون % أو رقم أو ترتيب.`);
+    if (!o.unit) Er.push(`${at}: الوحدة فارغة.`);
+    else if (!["%","رقم","ترتيب"].includes(o.unit)) W.push(`${at}: وحدة وصفية «${o.unit}» تُعامل رقماً في الحساب.`);
     if (!["الارتفاع أفضل","الانخفاض أفضل"].includes(o.dir)) Er.push(`${at}: اتجاه الأفضلية غير صالح.`);
     if (o.type && !["وطني","دولي"].includes(o.type)) Er.push(`${at}: نوع المؤشر يجب أن يكون وطني أو دولي.`);
     NUM_KEYS.forEach(k => { const n = num(o[k]); if (Number.isNaN(n)) Er.push(`${at}: «${IND_COLS.find(c=>c[0]===k)[1]}» ليس رقماً.`); else o[k] = n; });
