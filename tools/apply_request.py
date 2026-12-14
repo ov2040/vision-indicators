@@ -16,6 +16,7 @@ AR = str.maketrans('٠١٢٣٤٥٦٧٨٩٫', '0123456789.')
 # الطلبات الآلية يفتحها سير العمل بحساب github-actions[bot] فقط. أي Issue آخر (قد يفتحه أي زائر في مستودع عام)
 # لا تُقرأ منه قيم مقترحة ولا مصدر، ويجب أن يكتب صاحب الصلاحية القيم صراحة في تعليق الاعتماد.
 TRUSTED_AUTHORS = {'github-actions[bot]'}
+PENDING = 'بانتظار المطابقة'
 CTRL = re.compile(r'[\x00-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2066-\u2069]')
 
 
@@ -75,6 +76,13 @@ def apply(ds, items, req, issue_no, who):
         row = [it['code'], it['year'], it['v'], rank, src, 'فعلية', None, 'عالية', note]
         if idx is None: ds['readings'].append(row)
         else: ds['readings'][idx] = row
+        if old is not None and old[2] is not None and abs(float(old[2]) - it['v']) > 1e-9:
+            # تغيير قيمة سنة سابقة: إعادة حساب إن كان السابق من الجهة نفسها، وتصحيح إن كان من ملف آخر أو لم يُطابق
+            prev_src = str(old[4] or '')
+            typ = 'تصحيح من الجهة' if (PENDING in prev_src or not prev_src or re.search('بطاق|اعتماد يدوي', prev_src)) else 'إعادة حساب من الجهة'
+            ds.setdefault('revisions', []).append({'date': datetime.date.today().isoformat(), 'code': it['code'], 'issuer': ind[it['code']].get('issuer') or '',
+                'type': typ, 'year': it['year'], 'old': old[2], 'new': it['v'], 'ref': f'طلب التحديث #{issue_no}', 'source': src,
+                'note': None if typ == 'إعادة حساب من الجهة' else 'القيمة السابقة لم تكن مطابَقة مع الجهة'})
         done.append({'code': it['code'], 'name': ind[it['code']]['name'], 'year': it['year'],
                      'old': None if old is None else old[2], 'new': it['v'], 'unit': ind[it['code']].get('unit')})
     ds['readings'].sort(key=lambda r: (str(r[0]), r[1]))

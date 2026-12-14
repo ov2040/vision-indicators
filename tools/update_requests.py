@@ -180,7 +180,9 @@ def api_requests(cfg, data, state, fetch=None):
                 if old is None or old[2] is None:
                     if y >= (data.last(code)[0] or 0): props.append({'year': y, 'v': v, 'r': r, 'old': None})
                 elif abs(old[2] - v) > 0.0006 * max(1, abs(v)) or (r is not None and old[3] is not None and int(old[3]) != r):
-                    props.append({'year': y, 'v': v, 'r': r, 'old': old[2], 'old_r': old[3]})
+                    # سنة سابقة تغيّرت لدى الجهة: «مراجعة» إن كان رقم التطبيق من الجهة نفسها، و«تصحيح» إن لم يكن مطابَقاً
+                    props.append({'year': y, 'v': v, 'r': r, 'old': old[2], 'old_r': old[3],
+                                  'rev': 'تصحيح' if PENDING in (old[4] or '') else 'مراجعة'})
                 elif PENDING in (old[4] or ''):
                     # القيمة مطابقة لما عند الجهة، لكن مصدرها المسجل لم يوثَّق بعد: الاعتماد يكتب مصدر الجهة ورابطها
                     props.append({'year': y, 'v': v, 'r': r, 'old': old[2], 'old_r': old[3], 'doc': True})
@@ -199,6 +201,8 @@ def api_requests(cfg, data, state, fetch=None):
             body = (f"**طلب تحديث** للمؤشر **{code} — {i['name']}** من بيانات الجهة المُصدِرة مباشرة.\n\n"
                     + head + f"\n{rows}\n\n"
                     + (f"- **توثيق المصدر:** {sum(1 for p in props if p.get('doc'))} قراءة قيمتها مطابقة لما عند الجهة، ومصدرها المسجل «بانتظار المطابقة»؛ الاعتماد يكتب مصدر الجهة.\n" if any(p.get('doc') for p in props) else '')
+                    + (f"- **مراجعة من الجهة:** أعادت الجهة حساب {', '.join(str(p['year']) for p in props if p.get('rev') == 'مراجعة')} — يُسجَّل في «مراجعات الجهات» عند الاعتماد.\n" if any(p.get('rev') == 'مراجعة' for p in props) else '')
+                    + (f"- **تصحيح:** {', '.join(str(p['year']) for p in props if p.get('rev') == 'تصحيح')} — القيمة في التطبيق لم تكن مطابَقة مع الجهة.\n" if any(p.get('rev') == 'تصحيح' for p in props) else '')
                     + (f"- **غير موجودة لدى الجهة:** {', '.join(map(str, missing))} — قراءات في التطبيق لا تظهر في بيانات الجهة، تُراجع.\n" if missing else '')
                     + "\n"
                     f"- **المصدر:** {src}\n- **رابط البيانات:** {url.replace('format=json&', '')}\n\n"
@@ -208,7 +212,8 @@ def api_requests(cfg, data, state, fetch=None):
                                          'proposals': [{'code': code, 'year': p['year'], 'v': p['v'], 'r': p['r']} for p in props]}))
             yrs = [p['year'] for p in props]
             ytxt = ', '.join(map(str, yrs)) if len(yrs) <= 4 else f'{yrs[0]}–{yrs[-1]}، {len(yrs)} سنة'
-            out.append({'title': f"طلب تحديث: {code} {i['name']} ({ytxt})", 'body': body, 'labels': [LABEL_REQ], 'key': key})
+            tag = 'مراجعة من الجهة' if any(p.get('rev') == 'مراجعة' for p in props) else 'طلب تحديث'
+            out.append({'title': f"{tag}: {code} {i['name']} ({ytxt})", 'body': body, 'labels': [LABEL_REQ], 'key': key})
     state['wb_done'] = sorted(done)
     return out
 
