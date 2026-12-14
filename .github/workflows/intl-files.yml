@@ -2,6 +2,9 @@
 name: مطابقة ملفات الجهات الدولية
 on:
   workflow_dispatch:
+  push:
+    branches: [intl-files]
+    paths: ['config/intl_files.json', 'tools/intl_files.py', '.github/workflows/intl-files.yml']
 permissions:
   contents: read
 jobs:
