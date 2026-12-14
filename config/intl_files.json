@@ -1,17 +1,56 @@
 [
  {
-  "key": "TI CPI 2025",
-  "url": "https://images.transparencycdn.org/images/CPI2025_Results.xlsx"
- },
- {
-  "key": "Heritage 2026",
-  "url": "https://static.heritage.org/index/data/2026/2026_indexofeconomicfreedom_data.xlsx",
-  "head_rows": 2
- },
- {
-  "key": "Legatum 2026",
-  "url": "https://www.prosperityindex.com/downloads/Legatum_Prosperity_Index_2026_Data_Sheet.xlsx",
+  "key": "Heritage 2019",
+  "url": "https://static.heritage.org/index/data/2019/2019_indexofeconomicfreedom_data.xlsx",
   "head_rows": 2,
+  "max_hits": 1
+ },
+ {
+  "key": "Heritage 2020",
+  "url": "https://static.heritage.org/index/data/2020/2020_indexofeconomicfreedom_data.xlsx",
+  "head_rows": 2,
+  "max_hits": 1
+ },
+ {
+  "key": "Heritage 2021",
+  "url": "https://static.heritage.org/index/data/2021/2021_indexofeconomicfreedom_data.xlsx",
+  "head_rows": 2,
+  "max_hits": 1
+ },
+ {
+  "key": "Heritage 2022",
+  "url": "https://static.heritage.org/index/data/2022/2022_indexofeconomicfreedom_data.xlsx",
+  "head_rows": 2,
+  "max_hits": 1
+ },
+ {
+  "key": "Heritage 2023",
+  "url": "https://static.heritage.org/index/data/2023/2023_indexofeconomicfreedom_data.xlsx",
+  "head_rows": 2,
+  "max_hits": 1
+ },
+ {
+  "key": "Heritage 2024",
+  "url": "https://static.heritage.org/index/data/2024/2024_indexofeconomicfreedom_data.xlsx",
+  "head_rows": 2,
+  "max_hits": 1
+ },
+ {
+  "key": "Heritage 2025",
+  "url": "https://static.heritage.org/index/data/2025/2025_indexofeconomicfreedom_data.xlsx",
+  "head_rows": 2,
+  "max_hits": 1
+ },
+ {
+  "key": "EPI 2024",
+  "url": "https://epi.yale.edu/sites/default/files/2024-06/epi2024results06062024.xlsx",
+  "head_rows": 1,
+  "max_hits": 1
+ },
+ {
+  "key": "EPI 2022",
+  "url": "https://epi.yale.edu/downloads/epi2022results05302022.csv",
+  "head_rows": 1,
   "max_hits": 1
  }
 ]
