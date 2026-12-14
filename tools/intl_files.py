@@ -27,14 +27,14 @@ for s in SOURCES:
                 pairs = [(h, v) for h, v in zip(head, r) if v and any(k in h for k in s.get('cols', ['']))]
                 print('  عُمان:', json.dumps(pairs, ensure_ascii=False)[:6000])
         continue
-    wb = openpyxl.load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
+    wb = openpyxl.load_workbook(io.BytesIO(raw), data_only=True)
     for ws in wb.worksheets:
-        rows = [r for r in ws.iter_rows(max_col=80, values_only=True)]
-        hits = [i for i, r in enumerate(rows) if any(isinstance(c, str) and c.strip() in ('Oman', 'OMN') for c in r)]
+        rows = [r for r in ws.iter_rows(max_col=120, values_only=True)]
+        hits = [i for i, r in enumerate(rows) if any(isinstance(c, str) and (c.strip().lower() == 'oman' or c.strip() == 'OMN') for c in r)]
         if not hits: continue
         print(f'  -- ورقة: {ws.title} ({len(rows)} صف) — صفوف عُمان: {[h+1 for h in hits][:5]}')
-        heads = [i for i in range(min(12, len(rows))) if sum(isinstance(c, str) for c in rows[i]) >= 3]
-        for i in heads[-3:]:
+        heads = sorted(range(min(15, len(rows))), key=lambda i: -sum(isinstance(c, str) for c in rows[i]))[:2]
+        for i in sorted(heads):
             print(f'     رأس {i+1}:', json.dumps([short(c) for c in rows[i]], ensure_ascii=False)[:3000])
-        for h in hits[:3]:
+        for h in hits[:int(s.get('max_hits', 3))]:
             print(f'     عُمان {h+1}:', json.dumps([short(c) for c in rows[h]], ensure_ascii=False)[:3000])
