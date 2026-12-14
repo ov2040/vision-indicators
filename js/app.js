@@ -15,7 +15,7 @@ const SITE = true;
 // (sessionStorage: تُمسح عند إغلاق التبويب) ويُعاد التحقق منه عند كل فتح للصفحة.
 const ADMIN_HASH = "797d79e2e6a37303672285958874e592ffbf9a0ee9eb201d0969a9750400eab3";
 async function sha256(t){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(v => v.toString(16).padStart(2, "0")).join(""); }
-const BUILD = "ov-card-12131000";   // يُستبدل عند البناء برقم النسخة   // true في نسخة GitHub Pages: البيانات تُقرأ من data/dataset.json
+const BUILD = "ov-card-12141200";   // يُستبدل عند البناء برقم النسخة   // true في نسخة GitHub Pages: البيانات تُقرأ من data/dataset.json
 const MQ = window.matchMedia ? window.matchMedia("(max-width:860px)") : {matches:false};
 const isMobile = () => !!MQ.matches;
 
@@ -842,6 +842,7 @@ function renderAdmin(){
   document.querySelectorAll("[data-apanel]").forEach(p => p.hidden = p.dataset.apanel !== ST.asub);
   if (ST.asub === "elig") renderElig();
   if (ST.asub === "valid") renderValid();
+  if (ST.asub === "rev") renderRev();
   if (ST.asub === "pub" && ST.uploads.length) $("#hist").innerHTML = `<ul class="list" style="max-height:none">${ST.uploads.slice().sort((a,b)=>b.at-a.at).map(u => `<li>${new Date(u.at).toLocaleString("ar-OM")} · «${esc(u.file||"")}» · ${u.changed} مؤشر${u.summary?` · ${esc(u.summary)}`:""}${u.removed?` · ${u.removed} حُذف`:""}${u.by&&ST.names[u.by]?" · "+esc(ST.names[u.by]):""}</li>`).join("")}</ul>`;
 }
 function eligReason(x){
@@ -866,6 +867,19 @@ function renderValid(){
   $("#va-f").innerHTML = `<option value="">كل الفحوص</option>` + Object.entries(VK).map(([k,l]) => `<option value="${k}" ${cur===k?"selected":""}>${l} (${cnt[k]||0})</option>`).join("");
   const f = $("#va-f").value;
   $("#va-list").innerHTML = all.flatMap(a => a.iss.filter(i => !f || i.k === f).map(i => `<li><a href="#i-${a.x.id}">${a.x.id}</a> ${esc(a.x.name.slice(0,60))} · <b>${VK[i.k]||i.k}</b>: ${esc(i.t)}</li>`)).join("") || `<li class="muted">لا ملاحظات.</li>`;
+}
+
+/* سجل مراجعات الجهات: يُكتب في dataset.revisions عند الاعتماد (tools/apply_request.py) */
+const RV_ORDER = ["إعادة حساب من الجهة", "تصحيح من الجهة", "تغيير منهجية", "توقف الإصدار"];
+function renderRev(){
+  const all = (ST.ds.revisions || []).slice().sort((a,b) => String(b.date).localeCompare(String(a.date)) || String(a.code).localeCompare(String(b.code)) || (a.year||0) - (b.year||0));
+  const cnt = {}; all.forEach(r => cnt[r.type] = (cnt[r.type]||0) + 1);
+  const codes = t => new Set(all.filter(r => !t || r.type === t).map(r => r.code)).size;
+  $("#rv-sum").innerHTML = `<div><b class="num">${codes()}</b>مؤشراً</div>` + RV_ORDER.filter(t => cnt[t]).map(t => `<div><b class="num">${codes(t)}</b>${esc(t)}</div>`).join("");
+  const cur = $("#rv-f").value;
+  $("#rv-f").innerHTML = `<option value="">كل الأنواع</option>` + RV_ORDER.filter(t => cnt[t]).map(t => `<option value="${esc(t)}" ${cur===t?"selected":""}>${esc(t)} (${cnt[t]})</option>`).join("");
+  const f = $("#rv-f").value, nm = c => (ST.ds.indicators.find(i => i.code === c) || {}).name || "";
+  $("#rv-body").innerHTML = all.filter(r => !f || r.type === f).map(r => `<tr><td class="n small">${esc(r.date||"")}</td><td><a href="#i-${esc(r.code)}" class="code">${esc(r.code)}</a> <span class="small">${esc(nm(r.code).slice(0,50))}</span></td><td class="small">${esc(r.issuer||"")}</td><td class="small"><b>${esc(r.type||"")}</b>${r.note?`<div class="small muted">${esc(r.note)}</div>`:""}</td><td class="n">${r.year!=null?esc(r.year):"—"}</td><td class="n">${r.old!=null?esc(r.old):"—"}</td><td class="n">${r.new!=null?esc(r.new):"—"}</td><td class="small">${r.ref?esc(r.ref):""}</td></tr>`).join("") || `<tr><td colspan="8" class="muted">لا مراجعات مسجّلة.</td></tr>`;
 }
 
 /* ================= aggregates (no averaging of R across indicators) ================= */
@@ -1103,7 +1117,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "Enter" && e.target.matches("[data-open]") && e.target.tagName !== "BUTTON") e.target.click();
 });
 ["#f-type","#f-fresh","#f-sort","#f-elig"].forEach(s => $(s).addEventListener("input", renderDash));
-$("#el-f").addEventListener("input", renderElig); $("#va-f").addEventListener("input", renderValid);
+$("#el-f").addEventListener("input", renderElig); $("#va-f").addEventListener("input", renderValid); $("#rv-f").addEventListener("input", renderRev);
 $("#y-from").addEventListener("input", e => { ST.from = +e.target.value; if (ST.from > ST.to) ST.to = ST.from; render(); });
 $("#y-to").addEventListener("input", e => { ST.to = +e.target.value; if (ST.to < ST.from) ST.from = ST.to; render(); });
 $("#y-calc").addEventListener("input", e => { ST.calcLinked = e.target.checked; render(); });

@@ -600,7 +600,7 @@ body.noside .app{grid-template-columns:1fr} body.noside aside.side{display:none}
         <form id="admin-unlock"><label class="small">رمز الإدارة<br><input type="password" id="admin-pass" autocomplete="current-password" required></label><button class="btn primary" type="submit">دخول</button></form>
       </section>
       <div class="msg warn" id="local-note" hidden>هذه نسخة الموقع: الفحص والمعاينة والتصدير تعمل على جهازك فقط، ولا يُنشر شيء من هنا. لنشر التحديث ارفع ملف <code>data/dataset.json</code> المُصدَّر إلى مستودع GitHub، فالصلاحية هناك لأعضاء المستودع.</div>
-      <div class="subnav" id="asub" data-adm><button data-asub="upload" aria-pressed="true">تحديث البيانات</button><button data-asub="elig" aria-pressed="false">الأهلية الإحصائية</button><button data-asub="valid" aria-pressed="false">صلاحية البيانات</button><button data-asub="pub" aria-pressed="false">النشر والسجل</button></div>
+      <div class="subnav" id="asub" data-adm><button data-asub="upload" aria-pressed="true">تحديث البيانات</button><button data-asub="elig" aria-pressed="false">الأهلية الإحصائية</button><button data-asub="valid" aria-pressed="false">صلاحية البيانات</button><button data-asub="rev" aria-pressed="false">مراجعات الجهات</button><button data-asub="pub" aria-pressed="false">النشر والسجل</button></div>
 
       <section data-adm data-apanel="upload" class="admin" style="max-width:none">
         <div class="panel">
@@ -625,6 +625,15 @@ body.noside .app{grid-template-columns:1fr} body.noside aside.side{display:none}
         </div>
       </section>
 
+      <section data-adm data-apanel="rev" class="admin" style="max-width:none" hidden>
+        <div class="panel">
+          <h2>مراجعات الجهات</h2>
+          <p class="small muted" style="margin:0">يُبنى هذا السجل تلقائياً عند اعتماد كل طلب تحديث، ويُفرز حسب طبيعة التغيير، للتواصل مع الجهات المعنية. لا يظهر في العرض العام.</p>
+          <div class="sum" id="rv-sum"></div>
+          <div class="filters"><select id="rv-f"><option value="">كل الأنواع</option></select></div>
+          <div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>المؤشر</th><th>الجهة</th><th>النوع</th><th>السنة</th><th>السابق</th><th>المنشور الآن</th><th>المرجع</th></tr></thead><tbody id="rv-body"></tbody></table></div>
+        </div>
+      </section>
       <section data-adm data-apanel="valid" class="admin" style="max-width:none" hidden>
         <div class="panel">
           <h2>صلاحية البيانات</h2>
