@@ -17,6 +17,7 @@ import argparse, json, os, re, sys, urllib.request, urllib.error, datetime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATE = os.path.join(ROOT, 'requests', 'state.json')
 LABEL_REQ, LABEL_ALERT = 'طلب تحديث', 'تنبيه إصدار'
+PENDING = 'بانتظار المطابقة'
 LABELS = {LABEL_REQ: ('1f6feb', 'قيمة جديدة جاهزة للاعتماد بتعليق /اعتماد'),
           LABEL_ALERT: ('d4a72c', 'إصدار جديد أو موعد إصدار يخص مؤشرات التطبيق'),
           'معتمد': ('2da44e', 'اعتُمد وأُضيف إلى البيانات')}
@@ -173,6 +174,11 @@ def api_requests(cfg, data, state, fetch=None):
                     if y >= (data.last(code)[0] or 0): props.append({'year': y, 'v': v, 'r': r, 'old': None})
                 elif abs(old[2] - v) > 0.0006 * max(1, abs(v)) or (r is not None and old[3] is not None and int(old[3]) != r):
                     props.append({'year': y, 'v': v, 'r': r, 'old': old[2], 'old_r': old[3]})
+                elif PENDING in (old[4] or ''):
+                    # القيمة مطابقة لما عند الجهة، لكن مصدرها المسجل لم يوثَّق بعد: الاعتماد يكتب مصدر الجهة ورابطها
+                    props.append({'year': y, 'v': v, 'r': r, 'old': old[2], 'old_r': old[3], 'doc': True})
+            # قراءات في التطبيق لا تظهر لدى الجهة إطلاقاً (تُذكر في الطلب للمراجعة، ولا تُحذف آلياً)
+            missing = sorted(y for y, rr in have.items() if rr[2] is not None and y not in series)
             if not props: continue
             key = f"{'wb' if kind == 'worldbank' else kind}:{code}:" + ','.join(f"{p['year']}={p['v']}" + (f"#{p['r']}" if p['r'] else '') for p in props)
             if key in done: continue
@@ -185,6 +191,9 @@ def api_requests(cfg, data, state, fetch=None):
                     if has_r else '| السنة | القيمة في التطبيق | القيمة لدى الجهة المُصدِرة |\n|---|---|---|')
             body = (f"**طلب تحديث** للمؤشر **{code} — {i['name']}** من بيانات الجهة المُصدِرة مباشرة.\n\n"
                     + head + f"\n{rows}\n\n"
+                    + (f"- **توثيق المصدر:** {sum(1 for p in props if p.get('doc'))} قراءة قيمتها مطابقة لما عند الجهة، ومصدرها المسجل «بانتظار المطابقة»؛ الاعتماد يكتب مصدر الجهة.\n" if any(p.get('doc') for p in props) else '')
+                    + (f"- **غير موجودة لدى الجهة:** {', '.join(map(str, missing))} — قراءات في التطبيق لا تظهر في بيانات الجهة، تُراجع.\n" if missing else '')
+                    + "\n"
                     f"- **المصدر:** {src}\n- **رابط البيانات:** {url.replace('format=json&', '')}\n\n"
                     "**للاعتماد:** اكتب تعليقاً: `/اعتماد` — فتُضاف القيم أعلاه إلى التطبيق ويُعاد بناء الإكسل وتسجيل التغيير.\n"
                     "لاعتماد سنة واحدة فقط: `/اعتماد " + code + " السنة القيمة`. للرفض: أغلق الطلب.\n\n"
