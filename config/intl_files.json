@@ -1,0 +1,9 @@
+[
+ {"key": "WIPO GII 2025", "url": "https://www.wipo.int/edocs/pubdocs/en/wipo-pub-2000-2025-tech1.xlsx"},
+ {"key": "WIPO GII 2026", "url": "https://www.wipo.int/edocs/pubdocs/en/wipo-pub-2000-2026-tech1.xlsx"},
+ {"key": "WIPO GII 2024", "url": "https://www.wipo.int/edocs/pubdocs/en/wipo-pub-2000-2024-tech1.xlsx"},
+ {"key": "WIPO GII 2023", "url": "https://www.wipo.int/edocs/pubdocs/en/wipo-pub-2000-2023-tech1.xlsx"},
+ {"key": "WIPO GII 2022", "url": "https://www.wipo.int/edocs/pubdocs/en/wipo-pub-2000-2022-tech1.xlsx"},
+ {"key": "UNDP HDR 2026 time series", "url": "https://hdr.undp.org/sites/default/files/2026_HDR/HDR26_Composite_indices_complete_time_series.csv", "cols": ["hdi_2", "hdi_rank"]},
+ {"key": "TI CPI 2025", "url": "https://images.transparencycdn.org/images/CPI2025_Results.xlsx"}
+]
