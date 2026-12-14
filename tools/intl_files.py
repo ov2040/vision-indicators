@@ -31,10 +31,13 @@ for s in SOURCES:
     for ws in wb.worksheets:
         rows = [r for r in ws.iter_rows(max_col=120, values_only=True)]
         hits = [i for i, r in enumerate(rows) if any(isinstance(c, str) and (c.strip().lower() == 'oman' or c.strip() == 'OMN') for c in r)]
-        if not hits: continue
+        if not hits:
+            loose = [i for i, r in enumerate(rows) if any(isinstance(c, str) and 'oman' in c.lower() for c in r)]
+            print(f'  -- ورقة بلا تطابق تام: {ws.title} ({len(rows)} صف) — تطابق جزئي: {[x+1 for x in loose][:5]}')
+            for i in range(min(4, len(rows))): print(f'     صف {i+1}:', json.dumps([short(c) for c in rows[i]][:40], ensure_ascii=False)[:1500])
+            continue
         print(f'  -- ورقة: {ws.title} ({len(rows)} صف) — صفوف عُمان: {[h+1 for h in hits][:5]}')
-        heads = sorted(range(min(15, len(rows))), key=lambda i: -sum(isinstance(c, str) for c in rows[i]))[:2]
-        for i in sorted(heads):
+        for i in range(min(int(s.get('head_rows', 3)), len(rows))):
             print(f'     رأس {i+1}:', json.dumps([short(c) for c in rows[i]], ensure_ascii=False)[:3000])
         for h in hits[:int(s.get('max_hits', 3))]:
             print(f'     عُمان {h+1}:', json.dumps([short(c) for c in rows[h]], ensure_ascii=False)[:3000])

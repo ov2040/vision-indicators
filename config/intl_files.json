@@ -1,20 +1,17 @@
 [
  {
   "key": "TI CPI 2025",
-  "url": "https://images.transparencycdn.org/images/CPI2025_Results.xlsx",
-  "max_hits": 3
+  "url": "https://images.transparencycdn.org/images/CPI2025_Results.xlsx"
  },
  {
   "key": "Heritage 2026",
-  "url": "https://static.heritage.org/index/data/2026/2026_indexofeconomicfreedom_data.xlsx"
- },
- {
-  "key": "Yale EPI 2026",
-  "url": "https://epi.yale.edu/sites/default/files/2026-09/epi2026results2026-07-07.xlsx"
+  "url": "https://static.heritage.org/index/data/2026/2026_indexofeconomicfreedom_data.xlsx",
+  "head_rows": 2
  },
  {
   "key": "Legatum 2026",
   "url": "https://www.prosperityindex.com/downloads/Legatum_Prosperity_Index_2026_Data_Sheet.xlsx",
-  "max_hits": 20
+  "head_rows": 2,
+  "max_hits": 1
  }
 ]
