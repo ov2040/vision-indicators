@@ -67,9 +67,16 @@ CHANGELOG = json.load(open(A.changelog, encoding='utf-8')) if os.path.exists(A.c
 if A.prev and os.path.exists(A.prev):
     try:
         PREV = json.load(open(A.prev, encoding='utf-8'))
-        new_entries = diff_datasets(PREV, DS, A.date or datetime.date.today().isoformat(), A.by)
-        CHANGELOG += new_entries
-        print('changelog: +', len(new_entries))
+        rb = (DS.get('meta') or {}).get('rebaseline')
+        if rb and rb != (PREV.get('meta') or {}).get('rebaseline'):
+            # إعادة اعتماد البيانات من مصادرها: يبدأ السجل من جديد ولا تُسجَّل القيم السابقة
+            CHANGELOG = [{'date': A.date or datetime.date.today().isoformat(), 'code': 'الكل', 'series': None, 'year': None,
+                          'old': None, 'new': None, 'type': 'إعادة اعتماد البيانات', 'source': rb, 'by': A.by, 'note': None}]
+            print('changelog: rebaseline —', rb)
+        else:
+            new_entries = diff_datasets(PREV, DS, A.date or datetime.date.today().isoformat(), A.by)
+            CHANGELOG += new_entries
+            print('changelog: +', len(new_entries))
     except Exception as e:
         print('changelog: previous dataset unreadable —', e)
 json.dump(CHANGELOG, open(A.changelog, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
