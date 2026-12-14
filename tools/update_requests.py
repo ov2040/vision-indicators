@@ -12,7 +12,7 @@
 
 الاستخدام: python tools/update_requests.py [--dry-run] [--baseline]
 """
-import argparse, json, os, re, sys, urllib.request, urllib.error, datetime
+import argparse, json, os, re, sys, time, urllib.request, urllib.error, datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATE = os.path.join(ROOT, 'requests', 'state.json')
@@ -29,8 +29,15 @@ def http_json(url, token=None, method='GET', body=None):
     if token:
         req.add_header('Authorization', f'Bearer {token}'); req.add_header('Accept', 'application/vnd.github+json')
     if body is not None: req.add_header('Content-Type', 'application/json')
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.loads(r.read().decode() or 'null')
+    # واجهات الجهات المُصدِرة (خصوصاً البنك الدولي) بطيئة أحياناً: ثلاث محاولات بمهلة متزايدة لطلبات القراءة
+    tries = (60, 120, 180) if (method == 'GET' and not token) else (60,)
+    for n, t in enumerate(tries):
+        try:
+            with urllib.request.urlopen(req, timeout=t) as r:
+                return json.loads(r.read().decode() or 'null')
+        except (TimeoutError, urllib.error.URLError) as e:
+            if n == len(tries) - 1 or (isinstance(e, urllib.error.HTTPError) and e.code < 500): raise
+            print(f'    محاولة {n + 1} لم تكتمل ({e}) — إعادة المحاولة'); time.sleep(10)
 
 
 def http_get(url):
@@ -293,7 +300,11 @@ def main():
     today = datetime.date.fromisoformat(a.today) if a.today else datetime.date.today()
     reqs = ncsi_requests(cfg, data, pubs, state, baseline) + api_requests(cfg, data, state) + watch_requests(cfg, data, state) + due_requests(cfg, data, state, today)
     print(f'publications={len(pubs)} baseline={baseline} → {len(reqs)} طلب')
-    for r in reqs: print(' •', r['labels'][0], '|', r['title'])
+    for r in reqs:
+        print(' •', r['labels'][0], '|', r['title'])
+        if a.dry_run:  # في التشغيل التجريبي: جدول القيم المقترحة للمراجعة
+            for line in r['body'].split('\n'):
+                if line.startswith('| 20') or line.startswith('- **'): print('     ', line)
     if a.dry_run: return
     repo, token = os.environ.get('GITHUB_REPOSITORY'), os.environ.get('GITHUB_TOKEN')
     if reqs:
