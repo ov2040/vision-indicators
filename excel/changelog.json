@@ -2722,5 +2722,65 @@
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الكفاءة الحكومية — واجهة بيانات البنك الدولي (GOV_WGI_GE.EST)",
   "by": "Mohammed Alsaadi",
   "note": null
+ },
+ {
+  "date": "2026-12-15",
+  "code": "O-37",
+  "series": null,
+  "year": null,
+  "old": null,
+  "new": null,
+  "type": "تحديث بيانات وصفية",
+  "source": null,
+  "by": "Mohammed Alsaadi",
+  "note": "تغيّر: stage"
+ },
+ {
+  "date": "2026-12-15",
+  "code": "O-11",
+  "series": "فعلي",
+  "year": 2020,
+  "old": "53.6",
+  "new": null,
+  "type": "حذف قراءة",
+  "source": "معهد ليغاتم — بانتظار المطابقة مع بيانات الجهة",
+  "by": "Mohammed Alsaadi",
+  "note": null
+ },
+ {
+  "date": "2026-12-15",
+  "code": "O-11",
+  "series": "فعلي",
+  "year": 2021,
+  "old": "53.6",
+  "new": null,
+  "type": "حذف قراءة",
+  "source": "معهد ليغاتم — بانتظار المطابقة مع بيانات الجهة",
+  "by": "Mohammed Alsaadi",
+  "note": null
+ },
+ {
+  "date": "2026-12-15",
+  "code": "O-11",
+  "series": "فعلي",
+  "year": 2022,
+  "old": "53.6",
+  "new": null,
+  "type": "حذف قراءة",
+  "source": "معهد ليغاتم — بانتظار المطابقة مع بيانات الجهة",
+  "by": "Mohammed Alsaadi",
+  "note": null
+ },
+ {
+  "date": "2026-12-15",
+  "code": "O-37",
+  "series": "فعلي",
+  "year": 2016,
+  "old": "4.31",
+  "new": null,
+  "type": "حذف قراءة",
+  "source": "معهد بورتلانز — بانتظار المطابقة مع بيانات الجهة",
+  "by": "Mohammed Alsaadi",
+  "note": null
  }
 ]
