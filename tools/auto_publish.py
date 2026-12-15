@@ -90,13 +90,38 @@ def download(url):
         raise
 
 
+def raw_sheets(raw):
+    """قارئ احتياطي لملفات إكسل التي لا تتعرف عليها المكتبة (مثل ملف الشفافية الدولية): يقرأ جداولها مباشرة."""
+    import zipfile, xml.etree.ElementTree as ET
+    z = zipfile.ZipFile(io.BytesIO(raw)); names = z.namelist()
+    text = lambda e: ''.join(t.text or '' for t in e.iter() if t.tag.endswith('}t'))
+    shared = [text(e) for e in ET.fromstring(z.read('xl/sharedStrings.xml')).iterfind('{*}si')] if 'xl/sharedStrings.xml' in names else []
+    out = {}
+    for n in sorted(x for x in names if re.fullmatch(r'xl/worksheets/sheet\d+\.xml', x)):
+        rows = []
+        for r in (e for e in ET.fromstring(z.read(n)).iter() if e.tag.endswith('}row')):
+            row = {}
+            for k, c in enumerate(e for e in r if e.tag.endswith('}c')):
+                ref = re.match(r'[A-Z]+', c.get('r') or ''); col = k
+                if ref:
+                    col = 0
+                    for ch in ref.group(): col = col * 26 + ord(ch) - 64
+                    col -= 1
+                v = next((e.text for e in c if e.tag.endswith('}v')), None); t = c.get('t')
+                if t == 's' and v is not None: v = shared[int(v)]
+                elif t == 'inlineStr': v = text(c)
+                elif t in (None, 'n') and v not in (None, ''): v = float(v)
+                if v not in (None, '') and col < 400: row[col] = v
+            rows.append([row.get(k) for k in range(max(row) + 1)] if row else [])
+        out[n] = rows
+    return out
+
+
 def sheets(raw):
     if raw[:2] != b'PK': return {}              # صفحة خطأ بدل ملف
     from python_calamine import CalamineWorkbook
     try: wb = CalamineWorkbook.from_filelike(io.BytesIO(raw))
-    except Exception as e:
-        import zipfile
-        raise RuntimeError(f'ملف لا يُقرأ ({e}): {zipfile.ZipFile(io.BytesIO(raw)).namelist()[:14]}')
+    except Exception: return raw_sheets(raw)
     return {n: [[None if c == '' else c for c in r] for r in wb.get_sheet_by_name(n).to_python(skip_empty_area=False)] for n in wb.sheet_names}
 
 
