@@ -8,7 +8,7 @@
   "new": null,
   "type": "إعادة اعتماد البيانات",
   "source": "القراءات الوطنية من الموقف التنفيذي للمركز الوطني للإحصاء والمعلومات (3 ديسمبر 2026)، والقراءات الدولية من الجهات المُصدِرة، والتعريفات من البطاقات الوصفية",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -20,7 +20,7 @@
   "new": "0.1509",
   "type": "تصحيح قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الكفاءة الحكومية — واجهة بيانات البنك الدولي (GOV_WGI_GE.EST)",
-  "by": "horizons2016 (طلب #9)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -32,7 +32,7 @@
   "new": null,
   "type": "تصحيح قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الكفاءة الحكومية — واجهة بيانات البنك الدولي (GOV_WGI_GE.EST)",
-  "by": "horizons2016 (طلب #9)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -44,7 +44,7 @@
   "new": "0.0521",
   "type": "تصحيح قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الكفاءة الحكومية — واجهة بيانات البنك الدولي (GOV_WGI_GE.EST)",
-  "by": "horizons2016 (طلب #9)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -56,7 +56,7 @@
   "new": null,
   "type": "تصحيح قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الكفاءة الحكومية — واجهة بيانات البنك الدولي (GOV_WGI_GE.EST)",
-  "by": "horizons2016 (طلب #9)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -68,7 +68,7 @@
   "new": "0.0525",
   "type": "تصحيح قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الكفاءة الحكومية — واجهة بيانات البنك الدولي (GOV_WGI_GE.EST)",
-  "by": "horizons2016 (طلب #9)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -80,7 +80,7 @@
   "new": null,
   "type": "تصحيح قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الكفاءة الحكومية — واجهة بيانات البنك الدولي (GOV_WGI_GE.EST)",
-  "by": "horizons2016 (طلب #9)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -92,7 +92,7 @@
   "new": "0.2659",
   "type": "تصحيح قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الكفاءة الحكومية — واجهة بيانات البنك الدولي (GOV_WGI_GE.EST)",
-  "by": "horizons2016 (طلب #9)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -104,7 +104,7 @@
   "new": null,
   "type": "تصحيح قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الكفاءة الحكومية — واجهة بيانات البنك الدولي (GOV_WGI_GE.EST)",
-  "by": "horizons2016 (طلب #9)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -116,7 +116,7 @@
   "new": "0.2459",
   "type": "تصحيح قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الكفاءة الحكومية — واجهة بيانات البنك الدولي (GOV_WGI_GE.EST)",
-  "by": "horizons2016 (طلب #9)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -128,7 +128,7 @@
   "new": null,
   "type": "تصحيح قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الكفاءة الحكومية — واجهة بيانات البنك الدولي (GOV_WGI_GE.EST)",
-  "by": "horizons2016 (طلب #9)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -140,7 +140,7 @@
   "new": "0.4486",
   "type": "تصحيح قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الكفاءة الحكومية — واجهة بيانات البنك الدولي (GOV_WGI_GE.EST)",
-  "by": "horizons2016 (طلب #9)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -152,7 +152,7 @@
   "new": null,
   "type": "تصحيح قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الكفاءة الحكومية — واجهة بيانات البنك الدولي (GOV_WGI_GE.EST)",
-  "by": "horizons2016 (طلب #9)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -164,7 +164,7 @@
   "new": "0.3805",
   "type": "تصحيح قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الكفاءة الحكومية — واجهة بيانات البنك الدولي (GOV_WGI_GE.EST)",
-  "by": "horizons2016 (طلب #9)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -176,7 +176,7 @@
   "new": null,
   "type": "تصحيح قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الكفاءة الحكومية — واجهة بيانات البنك الدولي (GOV_WGI_GE.EST)",
-  "by": "horizons2016 (طلب #9)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -188,7 +188,7 @@
   "new": "0.5171",
   "type": "تصحيح قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الجودة التنظيمية — واجهة بيانات البنك الدولي (GOV_WGI_RQ.EST)",
-  "by": "horizons2016 (طلب #10)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -200,7 +200,7 @@
   "new": null,
   "type": "تصحيح قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الجودة التنظيمية — واجهة بيانات البنك الدولي (GOV_WGI_RQ.EST)",
-  "by": "horizons2016 (طلب #10)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -212,7 +212,7 @@
   "new": "0.4907",
   "type": "تصحيح قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الجودة التنظيمية — واجهة بيانات البنك الدولي (GOV_WGI_RQ.EST)",
-  "by": "horizons2016 (طلب #10)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -224,7 +224,7 @@
   "new": null,
   "type": "تصحيح قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الجودة التنظيمية — واجهة بيانات البنك الدولي (GOV_WGI_RQ.EST)",
-  "by": "horizons2016 (طلب #10)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -236,7 +236,7 @@
   "new": "0.4364",
   "type": "تصحيح قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الجودة التنظيمية — واجهة بيانات البنك الدولي (GOV_WGI_RQ.EST)",
-  "by": "horizons2016 (طلب #10)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -248,7 +248,7 @@
   "new": null,
   "type": "تصحيح قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الجودة التنظيمية — واجهة بيانات البنك الدولي (GOV_WGI_RQ.EST)",
-  "by": "horizons2016 (طلب #10)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -260,7 +260,7 @@
   "new": "0.5024",
   "type": "تصحيح قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الجودة التنظيمية — واجهة بيانات البنك الدولي (GOV_WGI_RQ.EST)",
-  "by": "horizons2016 (طلب #10)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -272,7 +272,7 @@
   "new": null,
   "type": "تصحيح قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الجودة التنظيمية — واجهة بيانات البنك الدولي (GOV_WGI_RQ.EST)",
-  "by": "horizons2016 (طلب #10)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -284,7 +284,7 @@
   "new": "0.4842",
   "type": "تصحيح قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الجودة التنظيمية — واجهة بيانات البنك الدولي (GOV_WGI_RQ.EST)",
-  "by": "horizons2016 (طلب #10)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -296,7 +296,7 @@
   "new": null,
   "type": "تصحيح قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الجودة التنظيمية — واجهة بيانات البنك الدولي (GOV_WGI_RQ.EST)",
-  "by": "horizons2016 (طلب #10)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -308,7 +308,7 @@
   "new": "0.6539",
   "type": "تصحيح قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الجودة التنظيمية — واجهة بيانات البنك الدولي (GOV_WGI_RQ.EST)",
-  "by": "horizons2016 (طلب #10)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -320,7 +320,7 @@
   "new": null,
   "type": "تصحيح قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الجودة التنظيمية — واجهة بيانات البنك الدولي (GOV_WGI_RQ.EST)",
-  "by": "horizons2016 (طلب #10)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -332,7 +332,7 @@
   "new": "0.6927",
   "type": "قراءة جديدة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الجودة التنظيمية — واجهة بيانات البنك الدولي (GOV_WGI_RQ.EST)",
-  "by": "horizons2016 (طلب #10)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -344,7 +344,7 @@
   "new": "64.5",
   "type": "تصحيح قراءة",
   "source": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان) — واجهة بيانات منظمة الصحة العالمية (GHO) (WHOSIS_000002)",
-  "by": "horizons2016 (طلب #11)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -356,7 +356,7 @@
   "new": "64.7",
   "type": "تصحيح قراءة",
   "source": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان) — واجهة بيانات منظمة الصحة العالمية (GHO) (WHOSIS_000002)",
-  "by": "horizons2016 (طلب #11)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -368,7 +368,7 @@
   "new": "64.9",
   "type": "تصحيح قراءة",
   "source": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان) — واجهة بيانات منظمة الصحة العالمية (GHO) (WHOSIS_000002)",
-  "by": "horizons2016 (طلب #11)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -380,7 +380,7 @@
   "new": "64.9",
   "type": "تصحيح قراءة",
   "source": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان) — واجهة بيانات منظمة الصحة العالمية (GHO) (WHOSIS_000002)",
-  "by": "horizons2016 (طلب #11)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -392,7 +392,7 @@
   "new": "64.8",
   "type": "تصحيح قراءة",
   "source": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان) — واجهة بيانات منظمة الصحة العالمية (GHO) (WHOSIS_000002)",
-  "by": "horizons2016 (طلب #11)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -404,7 +404,7 @@
   "new": "65.2",
   "type": "تصحيح قراءة",
   "source": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان) — واجهة بيانات منظمة الصحة العالمية (GHO) (WHOSIS_000002)",
-  "by": "horizons2016 (طلب #11)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -416,7 +416,7 @@
   "new": "65.5",
   "type": "تصحيح قراءة",
   "source": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان) — واجهة بيانات منظمة الصحة العالمية (GHO) (WHOSIS_000002)",
-  "by": "horizons2016 (طلب #11)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -428,7 +428,7 @@
   "new": "65.9",
   "type": "تصحيح قراءة",
   "source": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان) — واجهة بيانات منظمة الصحة العالمية (GHO) (WHOSIS_000002)",
-  "by": "horizons2016 (طلب #11)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -440,7 +440,7 @@
   "new": "66.1",
   "type": "تصحيح قراءة",
   "source": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان) — واجهة بيانات منظمة الصحة العالمية (GHO) (WHOSIS_000002)",
-  "by": "horizons2016 (طلب #11)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -452,7 +452,7 @@
   "new": "66.3",
   "type": "تصحيح قراءة",
   "source": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان) — واجهة بيانات منظمة الصحة العالمية (GHO) (WHOSIS_000002)",
-  "by": "horizons2016 (طلب #11)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -464,7 +464,7 @@
   "new": "66.3",
   "type": "تصحيح قراءة",
   "source": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان) — واجهة بيانات منظمة الصحة العالمية (GHO) (WHOSIS_000002)",
-  "by": "horizons2016 (طلب #11)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -476,7 +476,7 @@
   "new": "65.6",
   "type": "تصحيح قراءة",
   "source": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان) — واجهة بيانات منظمة الصحة العالمية (GHO) (WHOSIS_000002)",
-  "by": "horizons2016 (طلب #11)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -488,7 +488,7 @@
   "new": "66.9",
   "type": "قراءة جديدة",
   "source": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان) — واجهة بيانات منظمة الصحة العالمية (GHO) (WHOSIS_000002)",
-  "by": "horizons2016 (طلب #11)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -500,7 +500,7 @@
   "new": "68.2",
   "type": "قراءة جديدة",
   "source": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان) — واجهة بيانات منظمة الصحة العالمية (GHO) (WHOSIS_000002)",
-  "by": "horizons2016 (طلب #11)",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -512,7 +512,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "المنظمة العالمية للملكية الفكرية (WIPO) — مؤشر الابتكار العالمي 2022، قاعدة البيانات: https://www.wipo.int/edocs/pubdocs/en/wipo-pub-2000-2022-tech1.xlsx",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -524,7 +524,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "المنظمة العالمية للملكية الفكرية (WIPO) — مؤشر الابتكار العالمي 2023، قاعدة البيانات: https://www.wipo.int/edocs/pubdocs/en/wipo-pub-2000-2023-tech1.xlsx",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -536,7 +536,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "المنظمة العالمية للملكية الفكرية (WIPO) — مؤشر الابتكار العالمي 2024، قاعدة البيانات: https://www.wipo.int/edocs/pubdocs/en/wipo-pub-2000-2024-tech1.xlsx",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -548,7 +548,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "المنظمة العالمية للملكية الفكرية (WIPO) — مؤشر الابتكار العالمي 2025، قاعدة البيانات: https://www.wipo.int/edocs/pubdocs/en/wipo-pub-2000-2025-tech1.xlsx",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -560,7 +560,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "المنظمة العالمية للملكية الفكرية (WIPO) — مؤشر الابتكار العالمي 2026، قاعدة البيانات: https://www.wipo.int/edocs/pubdocs/en/wipo-pub-2000-2026-tech1.xlsx",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -572,7 +572,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "مؤسسة هيريتيج — مؤشر الحرية الاقتصادية 2026، ملف البيانات: https://static.heritage.org/index/data/2026/2026_indexofeconomicfreedom_data.xlsx",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -584,7 +584,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "جامعة ييل — مؤشر الأداء البيئي 2026، ملف النتائج: https://epi.yale.edu/sites/default/files/2026-09/epi2026results2026-07-07.xlsx",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -596,7 +596,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "منظمة الشفافية الدولية — مؤشر مدركات الفساد 2019: https://www.transparency.org/en/cpi/2019/index/omn",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -608,7 +608,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "منظمة الشفافية الدولية — مؤشر مدركات الفساد 2020: https://www.transparency.org/en/cpi/2020/index/omn",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -620,7 +620,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "منظمة الشفافية الدولية — مؤشر مدركات الفساد 2021: https://www.transparency.org/en/cpi/2021/index/omn",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -632,7 +632,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "منظمة الشفافية الدولية — مؤشر مدركات الفساد 2022: https://www.transparency.org/en/cpi/2022/index/omn",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -644,7 +644,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "منظمة الشفافية الدولية — مؤشر مدركات الفساد 2023: https://www.transparency.org/en/cpi/2023/index/omn",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -656,7 +656,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "منظمة الشفافية الدولية — مؤشر مدركات الفساد 2025: https://www.transparency.org/en/countries/oman",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -668,7 +668,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "الأمم المتحدة — مسح الحكومة الإلكترونية 2024: https://publicadministration.un.org/egovkb/en-us/Data/Country-Information/id/127-Oman",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -680,7 +680,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "المنظمة العالمية للملكية الفكرية (WIPO) — مؤشر الابتكار العالمي 2022، قاعدة البيانات: https://www.wipo.int/edocs/pubdocs/en/wipo-pub-2000-2022-tech1.xlsx",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -692,7 +692,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "المنظمة العالمية للملكية الفكرية (WIPO) — مؤشر الابتكار العالمي 2023، قاعدة البيانات: https://www.wipo.int/edocs/pubdocs/en/wipo-pub-2000-2023-tech1.xlsx",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -704,7 +704,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "المنظمة العالمية للملكية الفكرية (WIPO) — مؤشر الابتكار العالمي 2024، قاعدة البيانات: https://www.wipo.int/edocs/pubdocs/en/wipo-pub-2000-2024-tech1.xlsx",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -716,7 +716,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "المنظمة العالمية للملكية الفكرية (WIPO) — مؤشر الابتكار العالمي 2025، قاعدة البيانات: https://www.wipo.int/edocs/pubdocs/en/wipo-pub-2000-2025-tech1.xlsx",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -728,7 +728,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "المنظمة العالمية للملكية الفكرية (WIPO) — مؤشر الابتكار العالمي 2026، قاعدة البيانات: https://www.wipo.int/edocs/pubdocs/en/wipo-pub-2000-2026-tech1.xlsx",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -740,7 +740,7 @@
   "new": "1",
   "type": "قراءة جديدة",
   "source": "مؤسسة QS — تصنيف QS العالمي للجامعات 2027 (جامعة السلطان قابوس #306؛ التالية: جامعة نزوى 901–950): https://www.topuniversities.com/universities/sultan-qaboos-university",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -752,7 +752,7 @@
   "new": "306",
   "type": "قراءة جديدة",
   "source": "مؤسسة QS — تصنيف QS العالمي للجامعات 2027 (جامعة السلطان قابوس #306؛ التالية: جامعة نزوى 901–950): https://www.topuniversities.com/universities/sultan-qaboos-university",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -764,7 +764,7 @@
   "new": "90.969",
   "type": "قراءة جديدة",
   "source": "معهد ليغاتم — مؤشر الازدهار 2026 (منهجية جديدة)، ملف البيانات: https://www.prosperityindex.com/downloads/Legatum_Prosperity_Index_2026_Data_Sheet.xlsx",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -776,7 +776,7 @@
   "new": "54",
   "type": "قراءة جديدة",
   "source": "معهد ليغاتم — مؤشر الازدهار 2026 (منهجية جديدة)، ملف البيانات: https://www.prosperityindex.com/downloads/Legatum_Prosperity_Index_2026_Data_Sheet.xlsx",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -788,7 +788,7 @@
   "new": "0.856",
   "type": "تصحيح قراءة",
   "source": "برنامج الأمم المتحدة الإنمائي — تقرير التنمية البشرية 2026، السلسلة الزمنية الكاملة: https://hdr.undp.org/sites/default/files/2026_HDR/HDR26_Composite_indices_complete_time_series.csv",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -800,7 +800,7 @@
   "new": null,
   "type": "تصحيح قراءة",
   "source": "برنامج الأمم المتحدة الإنمائي — تقرير التنمية البشرية 2026، السلسلة الزمنية الكاملة: https://hdr.undp.org/sites/default/files/2026_HDR/HDR26_Composite_indices_complete_time_series.csv",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -812,7 +812,7 @@
   "new": "0.839",
   "type": "تصحيح قراءة",
   "source": "برنامج الأمم المتحدة الإنمائي — تقرير التنمية البشرية 2026، السلسلة الزمنية الكاملة: https://hdr.undp.org/sites/default/files/2026_HDR/HDR26_Composite_indices_complete_time_series.csv",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -824,7 +824,7 @@
   "new": null,
   "type": "تصحيح قراءة",
   "source": "برنامج الأمم المتحدة الإنمائي — تقرير التنمية البشرية 2026، السلسلة الزمنية الكاملة: https://hdr.undp.org/sites/default/files/2026_HDR/HDR26_Composite_indices_complete_time_series.csv",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -836,7 +836,7 @@
   "new": "0.831",
   "type": "تصحيح قراءة",
   "source": "برنامج الأمم المتحدة الإنمائي — تقرير التنمية البشرية 2026، السلسلة الزمنية الكاملة: https://hdr.undp.org/sites/default/files/2026_HDR/HDR26_Composite_indices_complete_time_series.csv",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -848,7 +848,7 @@
   "new": null,
   "type": "تصحيح قراءة",
   "source": "برنامج الأمم المتحدة الإنمائي — تقرير التنمية البشرية 2026، السلسلة الزمنية الكاملة: https://hdr.undp.org/sites/default/files/2026_HDR/HDR26_Composite_indices_complete_time_series.csv",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -860,7 +860,7 @@
   "new": "0.847",
   "type": "تصحيح قراءة",
   "source": "برنامج الأمم المتحدة الإنمائي — تقرير التنمية البشرية 2026، السلسلة الزمنية الكاملة: https://hdr.undp.org/sites/default/files/2026_HDR/HDR26_Composite_indices_complete_time_series.csv",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -872,7 +872,7 @@
   "new": null,
   "type": "تصحيح قراءة",
   "source": "برنامج الأمم المتحدة الإنمائي — تقرير التنمية البشرية 2026، السلسلة الزمنية الكاملة: https://hdr.undp.org/sites/default/files/2026_HDR/HDR26_Composite_indices_complete_time_series.csv",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -884,7 +884,7 @@
   "new": "0.857",
   "type": "تصحيح قراءة",
   "source": "برنامج الأمم المتحدة الإنمائي — تقرير التنمية البشرية 2026، السلسلة الزمنية الكاملة: https://hdr.undp.org/sites/default/files/2026_HDR/HDR26_Composite_indices_complete_time_series.csv",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -896,7 +896,7 @@
   "new": null,
   "type": "تصحيح قراءة",
   "source": "برنامج الأمم المتحدة الإنمائي — تقرير التنمية البشرية 2026، السلسلة الزمنية الكاملة: https://hdr.undp.org/sites/default/files/2026_HDR/HDR26_Composite_indices_complete_time_series.csv",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -908,7 +908,7 @@
   "new": "0.857",
   "type": "قراءة جديدة",
   "source": "برنامج الأمم المتحدة الإنمائي — تقرير التنمية البشرية 2026، السلسلة الزمنية الكاملة: https://hdr.undp.org/sites/default/files/2026_HDR/HDR26_Composite_indices_complete_time_series.csv",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -920,7 +920,7 @@
   "new": "0.858",
   "type": "قراءة جديدة",
   "source": "برنامج الأمم المتحدة الإنمائي — تقرير التنمية البشرية 2026، السلسلة الزمنية الكاملة: https://hdr.undp.org/sites/default/files/2026_HDR/HDR26_Composite_indices_complete_time_series.csv",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -932,7 +932,7 @@
   "new": "54",
   "type": "قراءة جديدة",
   "source": "برنامج الأمم المتحدة الإنمائي — تقرير التنمية البشرية 2026، السلسلة الزمنية الكاملة: https://hdr.undp.org/sites/default/files/2026_HDR/HDR26_Composite_indices_complete_time_series.csv",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -944,7 +944,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "مؤسسة هيريتيج — مؤشر الحرية الاقتصادية، ملف عُمان 2026 (السلسلة 2021–2026): https://static.heritage.org/index/pdf/2026/2026_indexofeconomicfreedom_oman.pdf",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -956,7 +956,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "مؤسسة هيريتيج — مؤشر الحرية الاقتصادية، ملف عُمان 2026 (السلسلة 2021–2026): https://static.heritage.org/index/pdf/2026/2026_indexofeconomicfreedom_oman.pdf",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -968,7 +968,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "مؤسسة هيريتيج — مؤشر الحرية الاقتصادية، ملف عُمان 2026 (السلسلة 2021–2026): https://static.heritage.org/index/pdf/2026/2026_indexofeconomicfreedom_oman.pdf",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -980,7 +980,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "مؤسسة هيريتيج — مؤشر الحرية الاقتصادية، ملف عُمان 2026 (السلسلة 2021–2026): https://static.heritage.org/index/pdf/2026/2026_indexofeconomicfreedom_oman.pdf",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -992,7 +992,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "مؤسسة هيريتيج — مؤشر الحرية الاقتصادية، ملف عُمان 2026 (السلسلة 2021–2026): https://static.heritage.org/index/pdf/2026/2026_indexofeconomicfreedom_oman.pdf",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1004,7 +1004,7 @@
   "new": null,
   "type": "تحديث بيانات وصفية",
   "source": null,
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": "تغيّر: stage"
  },
  {
@@ -1016,7 +1016,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "منظمة WIPO — مؤشر الابتكار العالمي: الترتيب من ملفات عُمان (https://www.wipo.int/edocs/gii-ranking/2024/om.pdf)؛ الدرجة لم تُطابق بعد مع قاعدة بيانات WIPO",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1028,7 +1028,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "منظمة WIPO — مؤشر الابتكار العالمي: الترتيب من ملفات عُمان (https://www.wipo.int/edocs/gii-ranking/2024/om.pdf)؛ الدرجة لم تُطابق بعد مع قاعدة بيانات WIPO",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1040,7 +1040,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "منظمة WIPO — مؤشر الابتكار العالمي: الترتيب من ملفات عُمان (https://www.wipo.int/edocs/gii-ranking/2024/om.pdf)؛ الدرجة لم تُطابق بعد مع قاعدة بيانات WIPO",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1052,7 +1052,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "مؤسسة QS — تصنيف QS العالمي للجامعات، صفحة جامعة السلطان قابوس (ترتيب الإصدارات 2021–2026): https://www.topuniversities.com/universities/sultan-qaboos-university",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1064,7 +1064,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "مؤسسة QS — تصنيف QS العالمي للجامعات، صفحة جامعة السلطان قابوس (ترتيب الإصدارات 2021–2026): https://www.topuniversities.com/universities/sultan-qaboos-university",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1076,7 +1076,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "مؤسسة QS — تصنيف QS العالمي للجامعات، صفحة جامعة السلطان قابوس (ترتيب الإصدارات 2021–2026): https://www.topuniversities.com/universities/sultan-qaboos-university",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1088,7 +1088,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "مؤسسة QS — تصنيف QS العالمي للجامعات، صفحة جامعة السلطان قابوس (ترتيب الإصدارات 2021–2026): https://www.topuniversities.com/universities/sultan-qaboos-university",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1100,7 +1100,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "مؤسسة QS — تصنيف QS العالمي للجامعات، صفحة جامعة السلطان قابوس (ترتيب الإصدارات 2021–2026): https://www.topuniversities.com/universities/sultan-qaboos-university",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1112,7 +1112,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "مؤسسة QS — تصنيف QS العالمي للجامعات، صفحة جامعة السلطان قابوس (ترتيب الإصدارات 2021–2026): https://www.topuniversities.com/universities/sultan-qaboos-university",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1124,7 +1124,7 @@
   "new": "61",
   "type": "قراءة جديدة",
   "source": "مؤسسة هيريتيج — مؤشر الحرية الاقتصادية، ملف عُمان 2022 (السلسلة 2017–2022): https://indexdotnet.azurewebsites.net/index/pdf/2022/countries/2022_IndexofEconomicFreedom-Oman.pdf؛ الترتيب 88 لم يُطابق بعد",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1136,7 +1136,7 @@
   "new": "63.6",
   "type": "قراءة جديدة",
   "source": "مؤسسة هيريتيج — مؤشر الحرية الاقتصادية، ملف عُمان 2022 (السلسلة 2017–2022): https://indexdotnet.azurewebsites.net/index/pdf/2022/countries/2022_IndexofEconomicFreedom-Oman.pdf؛ الترتيب 75 من نص تقرير 2020 (عُمان في المرتبة 75)",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1148,7 +1148,7 @@
   "new": "75",
   "type": "تصحيح قراءة",
   "source": "مؤسسة هيريتيج — مؤشر الحرية الاقتصادية، ملف عُمان 2022 (السلسلة 2017–2022): https://indexdotnet.azurewebsites.net/index/pdf/2022/countries/2022_IndexofEconomicFreedom-Oman.pdf؛ الترتيب 75 من نص تقرير 2020 (عُمان في المرتبة 75)",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1160,7 +1160,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "منظمة الشفافية الدولية — مؤشر مدركات الفساد 2024: https://www.transparency.org/en/cpi/2024/index/omn (55 درجة، الترتيب 50 من 180)",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1172,7 +1172,7 @@
   "new": "0.6846",
   "type": "تصحيح قراءة",
   "source": "الأمم المتحدة (UN DESA) — مسح الحكومة الإلكترونية، صفحة عُمان: https://publicadministration.un.org/egovkb/en-us/Data/Country-Information/id/127-Oman",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1184,7 +1184,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "الأمم المتحدة (UN DESA) — مسح الحكومة الإلكترونية، صفحة عُمان: https://publicadministration.un.org/egovkb/en-us/Data/Country-Information/id/127-Oman",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1196,7 +1196,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "الأمم المتحدة (UN DESA) — مسح الحكومة الإلكترونية، صفحة عُمان: https://publicadministration.un.org/egovkb/en-us/Data/Country-Information/id/127-Oman",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1208,7 +1208,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "مؤسسة QS — تصنيف QS العالمي للجامعات، صفحة جامعة السلطان قابوس (ترتيب الإصدارات 2021–2026): https://www.topuniversities.com/universities/sultan-qaboos-university",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1220,7 +1220,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "مؤسسة QS — تصنيف QS العالمي للجامعات، صفحة جامعة السلطان قابوس (ترتيب الإصدارات 2021–2026): https://www.topuniversities.com/universities/sultan-qaboos-university",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1232,7 +1232,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "مؤسسة QS — تصنيف QS العالمي للجامعات، صفحة جامعة السلطان قابوس (ترتيب الإصدارات 2021–2026): https://www.topuniversities.com/universities/sultan-qaboos-university",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1244,7 +1244,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "مؤسسة QS — تصنيف QS العالمي للجامعات، صفحة جامعة السلطان قابوس (ترتيب الإصدارات 2021–2026): https://www.topuniversities.com/universities/sultan-qaboos-university",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1256,7 +1256,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "مؤسسة QS — تصنيف QS العالمي للجامعات، صفحة جامعة السلطان قابوس (ترتيب الإصدارات 2021–2026): https://www.topuniversities.com/universities/sultan-qaboos-university",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1268,7 +1268,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "مؤسسة QS — تصنيف QS العالمي للجامعات، صفحة جامعة السلطان قابوس (ترتيب الإصدارات 2021–2026): https://www.topuniversities.com/universities/sultan-qaboos-university",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1280,7 +1280,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "منظمة WIPO — مؤشر الابتكار العالمي: الترتيب من ملفات عُمان (https://www.wipo.int/edocs/gii-ranking/2024/om.pdf)؛ الدرجة لم تُطابق بعد مع قاعدة بيانات WIPO",
-  "by": "Claude",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1292,7 +1292,7 @@
   "new": "60.062",
   "type": "تحديث مستهدف",
   "source": null,
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": "مستهدف 2030"
  },
  {
@@ -1304,7 +1304,7 @@
   "new": "79.58",
   "type": "تحديث مستهدف",
   "source": null,
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": "مستهدف 2030"
  },
  {
@@ -1316,7 +1316,7 @@
   "new": "16.1%",
   "type": "تحديث مستهدف",
   "source": null,
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": "مستهدف 2030"
  },
  {
@@ -1328,7 +1328,7 @@
   "new": "8.5",
   "type": "تحديث مستهدف",
   "source": null,
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": "مستهدف 2030"
  },
  {
@@ -1340,7 +1340,7 @@
   "new": "8.5",
   "type": "تحديث مستهدف",
   "source": null,
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": "مستهدف 2040"
  },
  {
@@ -1352,7 +1352,7 @@
   "new": null,
   "type": "تحديث بيانات وصفية",
   "source": null,
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": "تغيّر: stage"
  },
  {
@@ -1364,7 +1364,7 @@
   "new": null,
   "type": "تحديث بيانات وصفية",
   "source": null,
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": "تغيّر: stage"
  },
  {
@@ -1376,7 +1376,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "كلية إنسياد — مؤشر تنافسية المواهب العالمي 2018، التقرير: https://www.insead.edu/sites/default/files/assets/dept/globalindices/docs/GTCI-2018-report.pdf",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1388,7 +1388,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "كلية إنسياد — مؤشر تنافسية المواهب العالمي 2019، التقرير: https://www.insead.edu/sites/default/files/assets/dept/globalindices/docs/GTCI-2019-Report.pdf",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1400,7 +1400,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "كلية إنسياد — مؤشر تنافسية المواهب العالمي 2021، التقرير: https://www.globaltalentcompetitivenessindex.org/wp-content/uploads/2025/11/GTCI-2021-Report.pdf",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1412,7 +1412,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "كلية إنسياد — مؤشر تنافسية المواهب العالمي 2023، التقرير: https://www.globaltalentcompetitivenessindex.org/wp-content/uploads/2025/11/gtci-2023-report.pdf",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1424,7 +1424,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "كلية إنسياد — مؤشر تنافسية المواهب العالمي 2025، التقرير: https://www.insead.edu/system/files/2025-11/GTCI_2025_report.pdf",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1436,7 +1436,7 @@
   "new": "0.938",
   "type": "تصحيح قراءة",
   "source": "وثيقة رؤية عُمان 2040، ص21",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1448,7 +1448,7 @@
   "new": "51",
   "type": "قراءة جديدة",
   "source": "وثيقة رؤية عُمان 2040، ص21",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1460,7 +1460,7 @@
   "new": "71.5",
   "type": "تصحيح قراءة",
   "source": "المنتدى الاقتصادي العالمي — تقرير التنافسية العالمية 2019، ملف عُمان: https://www3.weforum.org/docs/WEF_TheGlobalCompetitivenessReport2019.pdf",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1472,7 +1472,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "معهد ليغاتم — مؤشر الازدهار 2023، ملف عُمان: https://docs.prosperity.com/9216/7689/7210/Oman_2023_Picountryprofile.pdf",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1484,7 +1484,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "معهد ليغاتم — مؤشر الازدهار 2023، ملف عُمان: https://docs.prosperity.com/9216/7689/7210/Oman_2023_Picountryprofile.pdf",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1496,7 +1496,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "المنتدى الاقتصادي العالمي — تقرير التنافسية العالمية 2019، ملف عُمان: https://www3.weforum.org/docs/WEF_TheGlobalCompetitivenessReport2019.pdf",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1508,7 +1508,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "الجهة المُصدِرة — بانتظار المطابقة مع بيانات الجهة",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1520,7 +1520,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "الجهة المُصدِرة — بانتظار المطابقة مع بيانات الجهة",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1532,7 +1532,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "المنتدى الاقتصادي العالمي — تقرير التنافسية العالمية 2019، جدول الترتيب (قيمة 2018 من عمودي التغيّر عن العام السابق): https://www3.weforum.org/docs/WEF_TheGlobalCompetitivenessReport2019.pdf",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1544,7 +1544,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "المنتدى الاقتصادي العالمي — تقرير التنافسية العالمية 2019، ملف عُمان: https://www3.weforum.org/docs/WEF_TheGlobalCompetitivenessReport2019.pdf",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1556,7 +1556,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "معهد بورتلانز — مؤشر جاهزية الشبكات 2019، التقرير: https://www.insead.edu/sites/default/files/assets/dept/globalindices/docs/nri-2019.pdf",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1568,7 +1568,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "معهد بورتلانز — مؤشر جاهزية الشبكات 2020، التقرير: https://download.networkreadinessindex.org/reports/data/2020/nri-2020.pdf",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1580,7 +1580,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "مؤسسة هيريتيج — مؤشر الحرية الاقتصادية، ملف عُمان 2022 (السلسلة 2017–2022): https://indexdotnet.azurewebsites.net/index/pdf/2022/countries/2022_IndexofEconomicFreedom-Oman.pdf؛ الترتيب 88 من جدول إصدار 2019: https://indexdotnet.azurewebsites.net/index/pdf/2019/book/chapter3.pdf",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1592,7 +1592,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "البنك الدولي — ممارسة أنشطة الأعمال 2019: https://www.doingbusiness.org/content/dam/doingBusiness/media/Annual-Reports/English/DB2019-report_web-version.pdf",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1604,7 +1604,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "البنك الدولي — ممارسة أنشطة الأعمال 2020: https://archive.doingbusiness.org/content/dam/doingBusiness/pdf/db2020/Doing-Business-2020_rankings.pdf",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1616,7 +1616,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "جامعة ييل — مؤشر الأداء البيئي 2020، صفحة عُمان: https://epi.yale.edu/sites/default/files/files/OMN_EPI2020_CP.pdf",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1628,7 +1628,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "جامعة ييل — مؤشر الأداء البيئي 2022، صفحة عُمان: https://epi.yale.edu/epi-results/2022/country/omn",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1640,7 +1640,7 @@
   "new": "51.9",
   "type": "تصحيح قراءة",
   "source": "جامعة ييل — مؤشر الأداء البيئي 2024، التقرير المنشور (يونيو 2024)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1652,7 +1652,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "المنتدى الاقتصادي العالمي — تقرير التنافسية العالمية 2019، ملف عُمان: https://www3.weforum.org/docs/WEF_TheGlobalCompetitivenessReport2019.pdf",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1664,7 +1664,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "البنك الدولي — ممارسة أنشطة الأعمال 2020: https://archive.doingbusiness.org/content/dam/doingBusiness/country/o/oman/OMN.pdf",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1676,7 +1676,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "منظمة WIPO — مؤشر الابتكار العالمي: الترتيب من ملفات عُمان (https://www.wipo.int/edocs/gii-ranking/2024/om.pdf)؛ الدرجة لم تُطابق بعد مع قاعدة بيانات WIPO",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1688,7 +1688,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "منظمة WIPO — مؤشر الابتكار العالمي: الترتيب من ملفات عُمان (https://www.wipo.int/edocs/gii-ranking/2024/om.pdf)؛ الدرجة لم تُطابق بعد مع قاعدة بيانات WIPO",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1700,7 +1700,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "منظمة WIPO — مؤشر الابتكار العالمي: الترتيب من ملفات عُمان (https://www.wipo.int/edocs/gii-ranking/2024/om.pdf)؛ الدرجة لم تُطابق بعد مع قاعدة بيانات WIPO",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1712,7 +1712,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "المنظمة العالمية للملكية الفكرية (WIPO) — مؤشر الابتكار العالمي 2022، قاعدة البيانات: https://www.wipo.int/edocs/pubdocs/en/wipo-pub-2000-2022-tech1.xlsx",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1724,7 +1724,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "المنظمة العالمية للملكية الفكرية (WIPO) — مؤشر الابتكار العالمي 2023، قاعدة البيانات: https://www.wipo.int/edocs/pubdocs/en/wipo-pub-2000-2023-tech1.xlsx",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1736,7 +1736,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "المنظمة العالمية للملكية الفكرية (WIPO) — مؤشر الابتكار العالمي 2024، قاعدة البيانات: https://www.wipo.int/edocs/pubdocs/en/wipo-pub-2000-2024-tech1.xlsx",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1748,7 +1748,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "المنظمة العالمية للملكية الفكرية (WIPO) — مؤشر الابتكار العالمي 2025، قاعدة البيانات: https://www.wipo.int/edocs/pubdocs/en/wipo-pub-2000-2025-tech1.xlsx",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1760,7 +1760,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "المنظمة العالمية للملكية الفكرية (WIPO) — مؤشر الابتكار العالمي 2026، قاعدة البيانات: https://www.wipo.int/edocs/pubdocs/en/wipo-pub-2000-2026-tech1.xlsx",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1772,7 +1772,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "معهد INSEAD — مؤشر تنافسية المواهب العالمي 2017، التقرير: https://www.globaltalentcompetitivenessindex.org/wp-content/uploads/2025/11/GTCI-2017-report.pdf",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1784,7 +1784,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "معهد INSEAD — مؤشر تنافسية المواهب العالمي 2020، التقرير: https://www.globaltalentcompetitivenessindex.org/wp-content/uploads/2025/11/GTCI-2020-report.pdf",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1796,7 +1796,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "معهد INSEAD — مؤشر تنافسية المواهب العالمي 2022، التقرير: https://www.globaltalentcompetitivenessindex.org/wp-content/uploads/2025/11/GTCI-2022-report.pdf",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1808,7 +1808,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "مؤسسة QS للتصنيف الجامعي — بانتظار المطابقة مع بيانات الجهة",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1820,7 +1820,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "مؤسسة QS للتصنيف الجامعي — بانتظار المطابقة مع بيانات الجهة",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1832,7 +1832,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "مؤسسة QS للتصنيف الجامعي — بانتظار المطابقة مع بيانات الجهة",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1844,7 +1844,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "مؤسسة QS — تصنيف QS العالمي للجامعات، صفحة جامعة السلطان قابوس (ترتيب الإصدارات 2021–2026): https://www.topuniversities.com/universities/sultan-qaboos-university",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1856,7 +1856,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "مؤسسة QS — تصنيف QS العالمي للجامعات، صفحة جامعة السلطان قابوس (ترتيب الإصدارات 2021–2026): https://www.topuniversities.com/universities/sultan-qaboos-university",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1868,7 +1868,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "مؤسسة QS — تصنيف QS العالمي للجامعات، صفحة جامعة السلطان قابوس (ترتيب الإصدارات 2021–2026): https://www.topuniversities.com/universities/sultan-qaboos-university",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1880,7 +1880,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "مؤسسة QS — تصنيف QS العالمي للجامعات، صفحة جامعة السلطان قابوس (ترتيب الإصدارات 2021–2026): https://www.topuniversities.com/universities/sultan-qaboos-university",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1892,7 +1892,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "مؤسسة QS — تصنيف QS العالمي للجامعات، صفحة جامعة السلطان قابوس (ترتيب الإصدارات 2021–2026): https://www.topuniversities.com/universities/sultan-qaboos-university",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1904,7 +1904,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "مؤسسة QS — تصنيف QS العالمي للجامعات، صفحة جامعة السلطان قابوس (ترتيب الإصدارات 2021–2026): https://www.topuniversities.com/universities/sultan-qaboos-university",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1916,7 +1916,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "مؤسسة QS — تصنيف QS العالمي للجامعات 2027 (جامعة السلطان قابوس #306؛ التالية: جامعة نزوى 901–950): https://www.topuniversities.com/universities/sultan-qaboos-university",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1928,7 +1928,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "المنتدى الاقتصادي العالمي — تقرير التنافسية العالمية 2018، ملف عُمان: https://www3.weforum.org/docs/GCR2018/05FullReport/TheGlobalCompetitivenessReport2018.pdf",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1940,7 +1940,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "معهد ليغاتم — مؤشر الازدهار 2026، ركيزة الصحة (الترتيب 54 من 161)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1952,7 +1952,7 @@
   "new": "90.97",
   "type": "تصحيح قراءة",
   "source": "معهد ليغاتم — مؤشر الازدهار 2026 (منهجية جديدة)، ملف البيانات: https://www.prosperityindex.com/downloads/Legatum_Prosperity_Index_2026_Data_Sheet.xlsx",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1964,7 +1964,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان) — واجهة بيانات منظمة الصحة العالمية (GHO) (WHOSIS_000002)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1976,7 +1976,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان) — واجهة بيانات منظمة الصحة العالمية (GHO) (WHOSIS_000002)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -1988,7 +1988,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان) — واجهة بيانات منظمة الصحة العالمية (GHO) (WHOSIS_000002)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2000,7 +2000,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان) — واجهة بيانات منظمة الصحة العالمية (GHO) (WHOSIS_000002)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2012,7 +2012,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان) — واجهة بيانات منظمة الصحة العالمية (GHO) (WHOSIS_000002)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2024,7 +2024,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان) — واجهة بيانات منظمة الصحة العالمية (GHO) (WHOSIS_000002)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2036,7 +2036,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان) — واجهة بيانات منظمة الصحة العالمية (GHO) (WHOSIS_000002)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2048,7 +2048,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان) — واجهة بيانات منظمة الصحة العالمية (GHO) (WHOSIS_000002)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2060,7 +2060,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان) — واجهة بيانات منظمة الصحة العالمية (GHO) (WHOSIS_000002)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2072,7 +2072,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان) — واجهة بيانات منظمة الصحة العالمية (GHO) (WHOSIS_000002)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2084,7 +2084,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان) — واجهة بيانات منظمة الصحة العالمية (GHO) (WHOSIS_000002)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2096,7 +2096,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان) — واجهة بيانات منظمة الصحة العالمية (GHO) (WHOSIS_000002)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2108,7 +2108,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان) — واجهة بيانات منظمة الصحة العالمية (GHO) (WHOSIS_000002)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2120,7 +2120,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان) — واجهة بيانات منظمة الصحة العالمية (GHO) (WHOSIS_000002)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2132,7 +2132,7 @@
   "new": "71.26",
   "type": "تصحيح قراءة",
   "source": "منظمة التقدم الاجتماعي الحتمي — مؤشر التقدم الاجتماعي 2026، الأداة الرسمية (السلسلة 2011–2025): https://public.tableau.com/views/2026GlobalSocialProgressIndexPublicAccess/SPIOverTime",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2144,7 +2144,7 @@
   "new": "53",
   "type": "تصحيح قراءة",
   "source": "منظمة التقدم الاجتماعي الحتمي — مؤشر التقدم الاجتماعي 2026، الأداة الرسمية (السلسلة 2011–2025): https://public.tableau.com/views/2026GlobalSocialProgressIndexPublicAccess/SPIOverTime",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2156,7 +2156,7 @@
   "new": "71.86",
   "type": "تصحيح قراءة",
   "source": "منظمة التقدم الاجتماعي الحتمي — مؤشر التقدم الاجتماعي 2026، الأداة الرسمية (السلسلة 2011–2025): https://public.tableau.com/views/2026GlobalSocialProgressIndexPublicAccess/SPIOverTime",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2168,7 +2168,7 @@
   "new": "52",
   "type": "تصحيح قراءة",
   "source": "منظمة التقدم الاجتماعي الحتمي — مؤشر التقدم الاجتماعي 2026، الأداة الرسمية (السلسلة 2011–2025): https://public.tableau.com/views/2026GlobalSocialProgressIndexPublicAccess/SPIOverTime",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2180,7 +2180,7 @@
   "new": "72.4",
   "type": "تصحيح قراءة",
   "source": "منظمة التقدم الاجتماعي الحتمي — مؤشر التقدم الاجتماعي 2026، الأداة الرسمية (السلسلة 2011–2025): https://public.tableau.com/views/2026GlobalSocialProgressIndexPublicAccess/SPIOverTime",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2192,7 +2192,7 @@
   "new": "52",
   "type": "تصحيح قراءة",
   "source": "منظمة التقدم الاجتماعي الحتمي — مؤشر التقدم الاجتماعي 2026، الأداة الرسمية (السلسلة 2011–2025): https://public.tableau.com/views/2026GlobalSocialProgressIndexPublicAccess/SPIOverTime",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2204,7 +2204,7 @@
   "new": "71.7",
   "type": "تصحيح قراءة",
   "source": "منظمة التقدم الاجتماعي الحتمي — مؤشر التقدم الاجتماعي 2026، الأداة الرسمية (السلسلة 2011–2025): https://public.tableau.com/views/2026GlobalSocialProgressIndexPublicAccess/SPIOverTime",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2216,7 +2216,7 @@
   "new": "54",
   "type": "تصحيح قراءة",
   "source": "منظمة التقدم الاجتماعي الحتمي — مؤشر التقدم الاجتماعي 2026، الأداة الرسمية (السلسلة 2011–2025): https://public.tableau.com/views/2026GlobalSocialProgressIndexPublicAccess/SPIOverTime",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2228,7 +2228,7 @@
   "new": "70.95",
   "type": "تصحيح قراءة",
   "source": "منظمة التقدم الاجتماعي الحتمي — مؤشر التقدم الاجتماعي 2026، الأداة الرسمية (السلسلة 2011–2025): https://public.tableau.com/views/2026GlobalSocialProgressIndexPublicAccess/SPIOverTime",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2240,7 +2240,7 @@
   "new": "58",
   "type": "تصحيح قراءة",
   "source": "منظمة التقدم الاجتماعي الحتمي — مؤشر التقدم الاجتماعي 2026، الأداة الرسمية (السلسلة 2011–2025): https://public.tableau.com/views/2026GlobalSocialProgressIndexPublicAccess/SPIOverTime",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2252,7 +2252,7 @@
   "new": "71.97",
   "type": "تصحيح قراءة",
   "source": "منظمة التقدم الاجتماعي الحتمي — مؤشر التقدم الاجتماعي 2026، الأداة الرسمية (السلسلة 2011–2025): https://public.tableau.com/views/2026GlobalSocialProgressIndexPublicAccess/SPIOverTime",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2264,7 +2264,7 @@
   "new": "56",
   "type": "تصحيح قراءة",
   "source": "منظمة التقدم الاجتماعي الحتمي — مؤشر التقدم الاجتماعي 2026، الأداة الرسمية (السلسلة 2011–2025): https://public.tableau.com/views/2026GlobalSocialProgressIndexPublicAccess/SPIOverTime",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2276,7 +2276,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "منظمة التقدم الاجتماعي الحتمي — مؤشر التقدم الاجتماعي 2026، الأداة الرسمية (السلسلة 2011–2025): https://public.tableau.com/views/2026GlobalSocialProgressIndexPublicAccess/SPIOverTime",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2288,7 +2288,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "الكومنولث — تقرير مؤشر تنمية الشباب 2023، جداول الترتيب (الملحق 2): https://thecommonwealth.org/publications/global-youth-development-index-update-report-2023",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2300,7 +2300,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الجودة التنظيمية — واجهة بيانات البنك الدولي (GOV_WGI_RQ.EST)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2312,7 +2312,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الجودة التنظيمية — واجهة بيانات البنك الدولي (GOV_WGI_RQ.EST)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2324,7 +2324,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الجودة التنظيمية — واجهة بيانات البنك الدولي (GOV_WGI_RQ.EST)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2336,7 +2336,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الجودة التنظيمية — واجهة بيانات البنك الدولي (GOV_WGI_RQ.EST)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2348,7 +2348,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الجودة التنظيمية — واجهة بيانات البنك الدولي (GOV_WGI_RQ.EST)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2360,7 +2360,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الجودة التنظيمية — واجهة بيانات البنك الدولي (GOV_WGI_RQ.EST)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2372,7 +2372,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الجودة التنظيمية — واجهة بيانات البنك الدولي (GOV_WGI_RQ.EST)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2384,7 +2384,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "مرصد التعقيد الاقتصادي — بانتظار المطابقة مع بيانات الجهة",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2396,7 +2396,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "مرصد التعقيد الاقتصادي — بانتظار المطابقة مع بيانات الجهة",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2408,7 +2408,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "مرصد التعقيد الاقتصادي — بانتظار المطابقة مع بيانات الجهة",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2420,7 +2420,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "مرصد التعقيد الاقتصادي — بانتظار المطابقة مع بيانات الجهة",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2432,7 +2432,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "مرصد التعقيد الاقتصادي — بانتظار المطابقة مع بيانات الجهة",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2444,7 +2444,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "مرصد التعقيد الاقتصادي — بانتظار المطابقة مع بيانات الجهة",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2456,7 +2456,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "مرصد التعقيد الاقتصادي — بانتظار المطابقة مع بيانات الجهة",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2468,7 +2468,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "مرصد التعقيد الاقتصادي — بانتظار المطابقة مع بيانات الجهة",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2480,7 +2480,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "المنتدى الاقتصادي العالمي — تقرير الجاهزية لمستقبل الإنتاج 2018، جدول الترتيب",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2492,7 +2492,7 @@
   "new": "70",
   "type": "تصحيح قراءة",
   "source": "المنتدى الاقتصادي العالمي — تقرير الجاهزية لمستقبل الإنتاج 2018، جدول الترتيب",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2504,7 +2504,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "الأونكتاد — مؤشر تركز المنتجات المصدّرة، UNCTADstat (تحديث 30 أكتوبر 2026): https://unctadstat.unctad.org/datacentre/dataviewer/US.ConcentDiversIndices",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2516,7 +2516,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "الأونكتاد — مؤشر تركز المنتجات المصدّرة، UNCTADstat (تحديث 30 أكتوبر 2026): https://unctadstat.unctad.org/datacentre/dataviewer/US.ConcentDiversIndices",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2528,7 +2528,7 @@
   "new": "0.313",
   "type": "تصحيح قراءة",
   "source": "الأونكتاد — مؤشر تركز المنتجات المصدّرة، UNCTADstat (تحديث 30 أكتوبر 2026): https://unctadstat.unctad.org/datacentre/dataviewer/US.ConcentDiversIndices",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2540,7 +2540,7 @@
   "new": "0.321",
   "type": "تصحيح قراءة",
   "source": "الأونكتاد — مؤشر تركز المنتجات المصدّرة، UNCTADstat (تحديث 30 أكتوبر 2026): https://unctadstat.unctad.org/datacentre/dataviewer/US.ConcentDiversIndices",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2552,7 +2552,7 @@
   "new": "0.32",
   "type": "تصحيح قراءة",
   "source": "الأونكتاد — مؤشر تركز المنتجات المصدّرة، UNCTADstat (تحديث 30 أكتوبر 2026): https://unctadstat.unctad.org/datacentre/dataviewer/US.ConcentDiversIndices",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2564,7 +2564,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "الأونكتاد — مؤشر تركز المنتجات المصدّرة، UNCTADstat (تحديث 30 أكتوبر 2026): https://unctadstat.unctad.org/datacentre/dataviewer/US.ConcentDiversIndices",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2576,7 +2576,7 @@
   "new": "0.234",
   "type": "تصحيح قراءة",
   "source": "الأونكتاد — مؤشر تركز المنتجات المصدّرة، UNCTADstat (تحديث 30 أكتوبر 2026): https://unctadstat.unctad.org/datacentre/dataviewer/US.ConcentDiversIndices",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2588,7 +2588,7 @@
   "new": null,
   "type": "تصحيح قراءة",
   "source": "الأونكتاد — مؤشر تركز المنتجات المصدّرة، UNCTADstat (تحديث 30 أكتوبر 2026): https://unctadstat.unctad.org/datacentre/dataviewer/US.ConcentDiversIndices",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2600,7 +2600,7 @@
   "new": "67.73",
   "type": "تصحيح قراءة",
   "source": "البنك الدولي — ممارسة أنشطة الأعمال 2017، ملف عُمان: https://documents1.worldbank.org/curated/en/132161478604588560/text/WP-DB17-PUBLIC-Oman.txt",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2612,7 +2612,7 @@
   "new": "51.32",
   "type": "تصحيح قراءة",
   "source": "جامعة ييل — مؤشر الأداء البيئي 2018، صفحة عُمان: https://epi.yale.edu/node/25191",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2624,7 +2624,7 @@
   "new": null,
   "type": "تحديث المصدر",
   "source": "المنتدى الاقتصادي العالمي — تقرير التنافسية العالمية 2018، ملف عُمان: https://www3.weforum.org/docs/GCR2018/05FullReport/TheGlobalCompetitivenessReport2018.pdf",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2636,7 +2636,7 @@
   "new": "7",
   "type": "تصحيح قراءة",
   "source": "البنك الدولي — ممارسة أنشطة الأعمال 2017، ملف عُمان: https://documents1.worldbank.org/curated/en/132161478604588560/text/WP-DB17-PUBLIC-Oman.txt",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2648,7 +2648,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الكفاءة الحكومية — واجهة بيانات البنك الدولي (GOV_WGI_GE.EST)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2660,7 +2660,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الكفاءة الحكومية — واجهة بيانات البنك الدولي (GOV_WGI_GE.EST)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2672,7 +2672,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الكفاءة الحكومية — واجهة بيانات البنك الدولي (GOV_WGI_GE.EST)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2684,7 +2684,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الكفاءة الحكومية — واجهة بيانات البنك الدولي (GOV_WGI_GE.EST)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2696,7 +2696,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الكفاءة الحكومية — واجهة بيانات البنك الدولي (GOV_WGI_GE.EST)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2708,7 +2708,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الكفاءة الحكومية — واجهة بيانات البنك الدولي (GOV_WGI_GE.EST)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2720,7 +2720,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الكفاءة الحكومية — واجهة بيانات البنك الدولي (GOV_WGI_GE.EST)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2732,7 +2732,7 @@
   "new": null,
   "type": "تحديث بيانات وصفية",
   "source": null,
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": "تغيّر: stage"
  },
  {
@@ -2744,7 +2744,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "معهد ليغاتم — بانتظار المطابقة مع بيانات الجهة",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2756,7 +2756,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "معهد ليغاتم — بانتظار المطابقة مع بيانات الجهة",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2768,7 +2768,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "معهد ليغاتم — بانتظار المطابقة مع بيانات الجهة",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2780,7 +2780,7 @@
   "new": null,
   "type": "حذف قراءة",
   "source": "معهد بورتلانز — بانتظار المطابقة مع بيانات الجهة",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2792,7 +2792,7 @@
   "new": null,
   "type": "مؤشر جديد",
   "source": null,
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": "نسبة النمو في عدد طلبات براءة الاختراع"
  },
  {
@@ -2804,7 +2804,7 @@
   "new": null,
   "type": "تحديث مستهدف",
   "source": null,
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": "مستهدف 2030"
  },
  {
@@ -2816,7 +2816,7 @@
   "new": null,
   "type": "تحديث مستهدف",
   "source": null,
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": "مستهدف 2040"
  },
  {
@@ -2828,7 +2828,7 @@
   "new": null,
   "type": "تحديث بيانات وصفية",
   "source": null,
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": "تغيّر: stage، name"
  },
  {
@@ -2840,7 +2840,7 @@
   "new": "4.73%",
   "type": "قراءة جديدة",
   "source": "وزارة التجارة والصناعة وترويج الاستثمار (سجلات إدارية)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2852,7 +2852,7 @@
   "new": "3.2%",
   "type": "قراءة جديدة",
   "source": "وزارة التجارة والصناعة وترويج الاستثمار (سجلات إدارية)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2864,7 +2864,7 @@
   "new": "34.67%",
   "type": "قراءة جديدة",
   "source": "وزارة التجارة والصناعة وترويج الاستثمار (سجلات إدارية)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2876,7 +2876,7 @@
   "new": "18.4%",
   "type": "قراءة جديدة",
   "source": "وزارة التجارة والصناعة وترويج الاستثمار (سجلات إدارية)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  },
  {
@@ -2888,7 +2888,7 @@
   "new": "-2.17%",
   "type": "قراءة جديدة",
   "source": "وزارة التجارة والصناعة وترويج الاستثمار (سجلات إدارية)",
-  "by": "Mohammed Alsaadi",
+  "by": "إدارة البيانات",
   "note": null
  }
 ]
