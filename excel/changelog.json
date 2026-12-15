@@ -2782,5 +2782,113 @@
   "source": "معهد بورتلانز — بانتظار المطابقة مع بيانات الجهة",
   "by": "Mohammed Alsaadi",
   "note": null
+ },
+ {
+  "date": "2026-12-15",
+  "code": "O-75",
+  "series": null,
+  "year": null,
+  "old": null,
+  "new": null,
+  "type": "مؤشر جديد",
+  "source": null,
+  "by": "Mohammed Alsaadi",
+  "note": "نسبة النمو في عدد طلبات براءة الاختراع"
+ },
+ {
+  "date": "2026-12-15",
+  "code": "U-28",
+  "series": null,
+  "year": null,
+  "old": "7%",
+  "new": null,
+  "type": "تحديث مستهدف",
+  "source": null,
+  "by": "Mohammed Alsaadi",
+  "note": "مستهدف 2030"
+ },
+ {
+  "date": "2026-12-15",
+  "code": "U-28",
+  "series": null,
+  "year": null,
+  "old": "7%",
+  "new": null,
+  "type": "تحديث مستهدف",
+  "source": null,
+  "by": "Mohammed Alsaadi",
+  "note": "مستهدف 2040"
+ },
+ {
+  "date": "2026-12-15",
+  "code": "U-28",
+  "series": null,
+  "year": null,
+  "old": null,
+  "new": null,
+  "type": "تحديث بيانات وصفية",
+  "source": null,
+  "by": "Mohammed Alsaadi",
+  "note": "تغيّر: stage، name"
+ },
+ {
+  "date": "2026-12-15",
+  "code": "O-75",
+  "series": "فعلي",
+  "year": 2020,
+  "old": null,
+  "new": "4.73%",
+  "type": "قراءة جديدة",
+  "source": "وزارة التجارة والصناعة وترويج الاستثمار (سجلات إدارية)",
+  "by": "Mohammed Alsaadi",
+  "note": null
+ },
+ {
+  "date": "2026-12-15",
+  "code": "O-75",
+  "series": "فعلي",
+  "year": 2021,
+  "old": null,
+  "new": "3.2%",
+  "type": "قراءة جديدة",
+  "source": "وزارة التجارة والصناعة وترويج الاستثمار (سجلات إدارية)",
+  "by": "Mohammed Alsaadi",
+  "note": null
+ },
+ {
+  "date": "2026-12-15",
+  "code": "O-75",
+  "series": "فعلي",
+  "year": 2022,
+  "old": null,
+  "new": "34.67%",
+  "type": "قراءة جديدة",
+  "source": "وزارة التجارة والصناعة وترويج الاستثمار (سجلات إدارية)",
+  "by": "Mohammed Alsaadi",
+  "note": null
+ },
+ {
+  "date": "2026-12-15",
+  "code": "O-75",
+  "series": "فعلي",
+  "year": 2023,
+  "old": null,
+  "new": "18.4%",
+  "type": "قراءة جديدة",
+  "source": "وزارة التجارة والصناعة وترويج الاستثمار (سجلات إدارية)",
+  "by": "Mohammed Alsaadi",
+  "note": null
+ },
+ {
+  "date": "2026-12-15",
+  "code": "O-75",
+  "series": "فعلي",
+  "year": 2024,
+  "old": null,
+  "new": "-2.17%",
+  "type": "قراءة جديدة",
+  "source": "وزارة التجارة والصناعة وترويج الاستثمار (سجلات إدارية)",
+  "by": "Mohammed Alsaadi",
+  "note": null
  }
 ]
