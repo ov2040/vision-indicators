@@ -1,5 +1,6 @@
 # يقارن بيانات التطبيق بإصدارات المركز الوطني للإحصاء (من «مستودع البيانات والتقارير»)
-# وبيانات البنك الدولي وتقويم الإصدارات، ويفتح «طلب تحديث» أو «تنبيه إصدار» لكل جديد.
+# وبيانات الجهات الدولية وتقويم الإصدارات: قراءة السنة الجديدة من مصدر الجهة تُنشر تلقائياً بعد الفحوص،
+# وما عداها يُفتح له «طلب تحديث» أو «تنبيه إصدار». وكل نشر تلقائي يصل به إشعار.
 name: طلبات تحديث المؤشرات
 on:
   schedule:
@@ -25,15 +26,36 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
+      - run: pip install openpyxl==3.1.5 python-calamine==0.8.2
       - name: توليد الطلبات
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
-        run: python tools/update_requests.py $DRY
+        run: |
+          cp data/dataset.json /tmp/prev.json
+          python tools/update_requests.py $DRY
+      - name: بناء الإكسل عند وجود قراءة منشورة
+        id: auto
+        if: ${{ !inputs.dry_run }}
+        env:
+          EXCEL_PASSWORD: ${{ secrets.EXCEL_PASSWORD }}
+        run: |
+          if cmp -s data/dataset.json /tmp/prev.json; then echo "new=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          python tools/build_excel.py --dataset data/dataset.json --template excel/template.xlsx \
+            --changelog excel/changelog.json --prev /tmp/prev.json \
+            --date "$(date -u +%F)" --by "تحديث آلي من مصدر الجهة" --out excel/vision2040-indicators.xlsx
+          python -c "import json,datetime;json.dump({'build':'ov-auto-'+datetime.datetime.now(datetime.timezone.utc).strftime('%m%d%H%M')},open('version.json','w'))"
+          echo "new=true" >> "$GITHUB_OUTPUT"
       - name: حفظ حالة الرصد
         if: ${{ !inputs.dry_run }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add requests/state.json
-          git diff --cached --quiet || { git commit -m "رصد طلبات التحديث" && git pull --rebase --autostash && git push; }
+          git add requests/state.json data/dataset.json excel/ version.json
+          git diff --cached --quiet || { git commit -m "${{ steps.auto.outputs.new == 'true' && 'نشر قراءة دولية جديدة من مصدر الجهة' || 'رصد طلبات التحديث' }}" && git pull --rebase --autostash && git push; }
+      - name: إشعار بالقراءة المنشورة
+        if: ${{ !inputs.dry_run && steps.auto.outputs.new == 'true' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NOTIFY_USERS: ${{ vars.NOTIFY_USERS }}
+        run: python tools/auto_publish.py --notify /tmp/auto.json

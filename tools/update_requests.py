@@ -8,11 +8,13 @@
   3. رصد الإصدار الجديد للمؤشرات الدولية التي لا تتيح جهتها واجهة بيانات (WIPO، QS، TIMSS):
      ظهور صفحة الإصدار القادم على موقع الجهة، أو تغيّر القيمة المعروضة فيه ← تنبيه إصدار.
   4. تقويم الإصدارات: حلّ موعد إصدار مؤشر دولي ولم تُضف قراءته بعد.
-لا يغيّر أي رقم بنفسه: الاعتماد بتعليق «/اعتماد» على الطلب (tools/apply_request.py).
+قراءة السنة الجديدة من مصدر الجهة تُنشر تلقائياً إن نجحت فحوصها (tools/auto_publish.py).
+وما عداها (تعديل سنة سابقة، قفزة، تغيّر منهجية) باعتماد المسؤول بتعليق «/اعتماد» (tools/apply_request.py).
 
 الاستخدام: python tools/update_requests.py [--dry-run] [--baseline]
 """
 import argparse, json, os, re, sys, time, urllib.request, urllib.error, datetime
+import auto_publish as ap_
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATE = os.path.join(ROOT, 'requests', 'state.json')
@@ -155,19 +157,22 @@ def oec_series(m):
 
 
 FETCH = {'worldbank': wb_series, 'who': who_series, 'oec': oec_series}
+FILE_FETCH = {'edition_file': ap_.edition_series, 'undp': ap_.undp_series}   # ملفات الجهات: تحتاج بيانات التطبيق للمعايرة
+KINDS = (*FETCH, *FILE_FETCH)
 API_NAME = {'worldbank': 'واجهة بيانات البنك الدولي', 'who': 'واجهة بيانات منظمة الصحة العالمية (GHO)',
-            'oec': 'واجهة بيانات مرصد التعقيد الاقتصادي (OEC)'}
+            'oec': 'واجهة بيانات مرصد التعقيد الاقتصادي (OEC)',
+            'edition_file': 'ملف البيانات الرسمي', 'undp': 'ملف السلسلة الزمنية'}
 
 
-def api_requests(cfg, data, state, fetch=None):
-    out = []
+def api_requests(cfg, data, state, fetch=None, today=None, published=None):
+    out = []; today = today or datetime.date.today(); published = [] if published is None else published
     done = set(state.setdefault('wb_done', []))
-    for kind in ('worldbank', 'who', 'oec'):
+    for kind in KINDS:
         for m in cfg.get(kind) or []:
             code = m['code']; i = data.ind.get(code)
             if not i: continue
             try:
-                series, url = (fetch or FETCH[kind])(m)
+                series, url = fetch(m) if fetch else FETCH[kind](m) if kind in FETCH else FILE_FETCH[kind](m, data)
             except Exception as e:
                 print(f'  {kind} {code}: تعذر الجلب ({e})'); continue
             print(f'  {kind} {code}: {len(series)} سنة' + (f' (آخرها {max(series)})' if series else ''))
@@ -187,12 +192,15 @@ def api_requests(cfg, data, state, fetch=None):
                     # القيمة مطابقة لما عند الجهة، لكن مصدرها المسجل لم يوثَّق بعد: الاعتماد يكتب مصدر الجهة ورابطها
                     props.append({'year': y, 'v': v, 'r': r, 'old': old[2], 'old_r': old[3], 'doc': True})
             # قراءات في التطبيق لا تظهر لدى الجهة إطلاقاً (تُذكر في الطلب للمراجعة، ولا تُحذف آلياً)
-            missing = sorted(y for y, rr in have.items() if rr[2] is not None and y not in series)
+            missing = [] if kind == 'edition_file' else sorted(y for y, rr in have.items() if rr[2] is not None and y not in series)
+            src = f"{m['label']} — {API_NAME[kind]}" + (f" ({m.get('indicator') or m.get('cube')})" if m.get('indicator') or m.get('cube') else '') + m.get('rank_note', '')
+            if (cfg.get('auto_publish') or {}).get('enabled'):
+                auto, props = ap_.split(props, have, series, today)
+                if auto: published += ap_.publish(data.ds, code, auto, src, url.replace('format=json&', ''), today, int(m.get('step', 1)))
             if not props: continue
             key = f"{'wb' if kind == 'worldbank' else kind}:{code}:" + ','.join(f"{p['year']}={p['v']}" + (f"#{p['r']}" if p['r'] else '') for p in props)
             if key in done: continue
             done.add(key)
-            src = f"{m['label']} — {API_NAME[kind]} ({m.get('indicator') or m.get('cube')})"
             has_r = any(p['r'] is not None for p in props)
             rk = lambda p, k: '' if not has_r else f" | {int(p[k]) if p.get(k) is not None else '—'}"
             rows = '\n'.join(f"| {p['year']} | {fmt(i, p['old'])}{rk(p, 'old_r')} | **{fmt(i, p['v'])}**{rk(p, 'r')} |" for p in props)
@@ -204,6 +212,7 @@ def api_requests(cfg, data, state, fetch=None):
                     + (f"- **مراجعة من الجهة:** أعادت الجهة حساب {', '.join(str(p['year']) for p in props if p.get('rev') == 'مراجعة')} — يُسجَّل في «مراجعات الجهات» عند الاعتماد.\n" if any(p.get('rev') == 'مراجعة' for p in props) else '')
                     + (f"- **تصحيح:** {', '.join(str(p['year']) for p in props if p.get('rev') == 'تصحيح')} — القيمة في التطبيق لم تكن مطابَقة مع الجهة.\n" if any(p.get('rev') == 'تصحيح' for p in props) else '')
                     + (f"- **غير موجودة لدى الجهة:** {', '.join(map(str, missing))} — قراءات في التطبيق لا تظهر في بيانات الجهة، تُراجع.\n" if missing else '')
+                    + ''.join(f"- **لم يُنشر تلقائياً ({p['year']}):** {p['hold']}\n" for p in props if p.get('hold'))
                     + "\n"
                     f"- **المصدر:** {src}\n- **رابط البيانات:** {url.replace('format=json&', '')}\n\n"
                     "**للاعتماد:** اكتب تعليقاً: `/اعتماد` — فتُضاف القيم أعلاه إلى التطبيق ويُعاد بناء الإكسل وتسجيل التغيير.\n"
@@ -261,7 +270,7 @@ def watch_requests(cfg, data, state, get=None):
 def due_requests(cfg, data, state, today):
     out = []
     done = set(state.setdefault('due_done', []))
-    wb_codes = {m['code'] for k in ('worldbank', 'who', 'oec') for m in cfg.get(k) or []}
+    wb_codes = {m['code'] for k in FETCH for m in cfg.get(k) or []}
     for code, i in data.ind.items():
         if i.get('type') not in cfg['release_calendar']['types'] or code in wb_codes: continue
         if i.get('dup') or i.get('active') == 'لا': continue
@@ -295,7 +304,7 @@ def ensure_labels(repo, token):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dry-run', action='store_true'); ap.add_argument('--baseline', action='store_true')
-    ap.add_argument('--publications'); ap.add_argument('--today')
+    ap.add_argument('--publications'); ap.add_argument('--today'); ap.add_argument('--auto-out', default='/tmp/auto.json')
     a = ap.parse_args()
     cfg = json.load(open(os.path.join(ROOT, 'config', 'indicator_sources.json'), encoding='utf-8'))
     data = Data(json.load(open(os.path.join(ROOT, 'data', 'dataset.json'), encoding='utf-8')))
@@ -303,14 +312,20 @@ def main():
     baseline = a.baseline or not state.get('ncsi_seen')
     pubs = (json.load(open(a.publications, encoding='utf-8')) if a.publications else http_json(cfg['hub_publications']))['publications']
     today = datetime.date.fromisoformat(a.today) if a.today else datetime.date.today()
-    reqs = ncsi_requests(cfg, data, pubs, state, baseline) + api_requests(cfg, data, state) + watch_requests(cfg, data, state) + due_requests(cfg, data, state, today)
+    published = []
+    reqs = ncsi_requests(cfg, data, pubs, state, baseline) + api_requests(cfg, data, state, today=today, published=published) + watch_requests(cfg, data, state) + due_requests(cfg, data, state, today)
     print(f'publications={len(pubs)} baseline={baseline} → {len(reqs)} طلب')
     for r in reqs:
         print(' •', r['labels'][0], '|', r['title'])
         if a.dry_run:  # في التشغيل التجريبي: جدول القيم المقترحة للمراجعة
             for line in r['body'].split('\n'):
                 if line.startswith('| 20') or line.startswith('- **'): print('     ', line)
-    if a.dry_run: return
+    for d in published: print('  ✓ نشر تلقائي |', d['name'], d['year'], d['v'], 'الترتيب', d['r'])
+    if a.dry_run: ap_.selftest(cfg, Data(json.load(open(os.path.join(ROOT, 'data', 'dataset.json'), encoding='utf-8')))); return
+    json.dump(published, open(a.auto_out, 'w', encoding='utf-8'), ensure_ascii=False)
+    if published:
+        data.ds.setdefault('meta', {})['built'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ')
+        json.dump(data.ds, open(os.path.join(ROOT, 'data', 'dataset.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     repo, token = os.environ.get('GITHUB_REPOSITORY'), os.environ.get('GITHUB_TOKEN')
     if reqs:
         ensure_labels(repo, token)
