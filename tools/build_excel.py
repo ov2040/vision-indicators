@@ -79,6 +79,9 @@ if A.prev and os.path.exists(A.prev):
             print('changelog: +', len(new_entries))
     except Exception as e:
         print('changelog: previous dataset unreadable —', e)
+# السجل يراه المستخدم: الجهة المحدِّثة بصفتها، لا باسم حساب أو أداة
+for e in CHANGELOG:
+    if not str(e.get('by') or '').startswith('تحديث آلي'): e['by'] = 'إدارة البيانات'
 json.dump(CHANGELOG, open(A.changelog, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 wb = openpyxl.load_workbook(SRC)
 old = openpyxl.load_workbook(SRC, data_only=True)
@@ -220,7 +223,7 @@ for k, i in enumerate(rows):
         1: code, 2: g, 3: ' · '.join(refs) or None,
         6: i.get('owner'), 7: FREQ_FIX.get(i.get('freq'), i.get('freq')) or old_field(code, 6),
         10: (f'خط الأساس: {fmt(i["base"])}{unit_sfx}' if i.get('base') is not None else None),
-        11: t30text, 13: ('بطاقة المؤشر (تطبيق المؤشرات)' if (not dev and i['t30'] is not None and i.get('t30hi') is None) else None),
+        11: t30text, 13: ('تطبيق المؤشرات' if (not dev and i['t30'] is not None and i.get('t30hi') is None) else None),
         15: risk(i.get('risk')),
         16: 'مراجعة' if (i.get('stage') or g == 'مؤشرات ملغاة') else 'جاهز',
         17: second, 18: old_field(code, 17), 19: i.get('method') or old_field(code, 18),
