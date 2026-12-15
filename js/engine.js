@@ -110,8 +110,34 @@
     return "breakthrough";
   }
 
+  /* متوسط الفترة: لمؤشرات مستهدفها في البطاقة «متوسط الفترة» (كل 5 سنوات: 2021–2025، 2026–2030…).
+   * يُقارن متوسط قراءات الفترة بمستهدف سنتها الأخيرة. الفترة المعروضة: أحدث فترة لها قراءات ولا تتجاوز سنة المستهدف المختارة.
+   * سنة خط الأساس (2020) لا تدخل في المتوسط، وفترة العرض المختارة لا تغيّره. التصنيف بحدود classify نفسها على نسبة الإنجاز. */
+  const PERIODS = [2025, 2030, 2035, 2040];
+  function periodProgress(ind, o) {
+    const now = o.now || new Date().getFullYear(), down = ind.dir === "down";
+    const act = ind.series.filter(s => isNum(s.v) && s.y <= now && (s.kind || "فعلية") === "فعلية").sort((a, b) => a.y - b.y);
+    const cand = PERIODS.filter(e => e <= o.targetYear && act.some(s => s.y > e - 5 && s.y <= e));
+    if (!cand.length) return null;
+    const end = cand[cand.length - 1], from = end - 4;
+    const tr = ind.series.find(s => s.y === end && isNum(s.p)); if (!tr) return null;
+    const T = tr.p, rows = act.filter(s => s.y >= from && s.y <= end), n = rows.length;
+    const used = rows.map(s => ({ y: s.y, val: s.v, kind: s.kind || "فعلية" })), sum = used.reduce((a, r) => a + r.val, 0), avg = sum / n;
+    const closed = n === 5, met = better(avg, T, down), left = 5 - n;
+    const R = down ? (avg > 0 ? T / avg : null) : T > 0 ? avg / T : null;
+    const prev = n > 1 ? used[n - 2] : null;
+    const res = { status: "ok", method: "PeriodAvg", field: "v", used, excluded: act.filter(s => s.y < from || s.y > end).map(s => ({ y: s.y, reason: s.y < from ? "قبل الفترة المحسوبة" : "بعد الفترة المحسوبة" })),
+      segStart: null, target: { kind: "value", v: T, y: end }, first: used[0], latest: used[n - 1], T, TY: end, down, achieved: closed && met, noChange: false, moved: 1,
+      period: { from, to: end, n, avg, closed, met, ratio: R, need: left ? (T * 5 - sum) / left : null, left, trend: prev ? Math.sign(used[n - 1].val - prev.val) : 0, prev } };
+    if (closed && met) { res.cat = "on_track"; return res; }
+    res.R = R; res.cat = classify(R, 1);
+    if (closed && res.cat === "on_track") res.cat = "needs";   // فترة منتهية لم يتحقق مستهدفها: لا تُعد على المسار مهما اقتربت
+    return res;
+  }
+
   function progress(ind, opts) {
     const o = Object.assign({ targetYear: 2030 }, opts || {});
+    if (ind.method === "PeriodAvg") { const pa = periodProgress(ind, o); if (pa) return pa; }
     const sel = selectSeries(ind, o);
     const res = { status: "ok", cat: "na", method: ind.method === "CAGR" ? "CAGR" : "Linear", field: sel.field, used: sel.used, excluded: sel.excluded, segStart: sel.segStart, target: sel.target, achieved: false, noChange: false };
     if (!sel.target) return Object.assign(res, { status: "no_target", reason: `لا يوجد مستهدف رقمي لعام ${o.targetYear}` });
@@ -281,7 +307,7 @@
     /* المستوى 1 */
     const l1 = [
       chk(1, "مستهدف رقمي واضح", !!p.target, p.target ? `مستهدف ${o.targetYear}` : `لا يوجد مستهدف لعام ${o.targetYear}`),
-      chk(1, "قراءتان فعليتان قابلتان للمقارنة", p.used.length >= 2, `${p.used.length} قراءة مستخدمة`),
+      chk(1, "قراءتان فعليتان قابلتان للمقارنة", p.used.length >= 2 || !!p.period, `${p.used.length} قراءة مستخدمة`),
       chk(1, "طريقة الحساب صالحة", p.status !== "method_invalid", p.status === "method_invalid" ? p.reason : p.method),
     ].every(Boolean);
     chk(1, "اتساق المستهدف مع اتجاه الأفضلية ومقياس القراءات", p.status !== "review", p.status === "review" ? p.reason : "متسق");

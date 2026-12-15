@@ -75,7 +75,7 @@ function buildModel(ds){
       pct, intl: i.type === "دولي", dir: String(i.dir||"").includes("الانخفاض") ? "down" : "up",
       base: sc(i.base), t30n: i.t30hi != null ? null : sc(i.t30), range: i.t30hi != null && i.t30 != null ? [sc(i.t30), sc(i.t30hi)] : null,
       t30r: i.t30rank, t40: sc(i.t40), t30text: i.t30text, owner:i.owner, issuer:i.issuer, src:i.src, freq:i.freq, methodText:i.method,
-      method: i.calc === "CAGR" ? "CAGR" : "Linear", agg: E.AGG_BY_LABEL[i.agg] || null, aggLabel: i.agg || null,
+      method: ["CAGR","PeriodAvg"].includes(i.calc) ? i.calc : "Linear", agg: E.AGG_BY_LABEL[i.agg] || null, aggLabel: i.agg || null,
       cap: E.CAP_BY_LABEL[i.cap] || "auto", approval: i.approval || "قيد المراجعة",
       challenges:i.challenges, explain:i.explain, initiatives:i.initiatives, factors:i.factors, supporting:i.supporting, risk:i.risk,
       notes: (nt[i.code] || []).sort((a,b) => a.y - b.y),
@@ -259,9 +259,21 @@ const curTxt = x => !x.cur ? "—" : x.cur.v != null ? fv(x, x.cur.v) : "الت�
 function targetTxt(x, ty){ ty = ty || ST.ty;
   if (ty === 2040) return x.t40 != null ? fv(x, x.t40) : x.stage === "dev" ? "يُحدَّد لاحقاً" : "—";
   if (x.range) return fv(x, x.range[0]) + " – " + fv(x, x.range[1]); if (x.t30n != null) return fv(x, x.t30n); if (x.t30r != null) return "أفضل " + fmtN(x.t30r, 0); return pubTxt(x.t30text, "يُحدَّد لاحقاً") || "—"; }
-const rTxt = x => x.p && x.p.R != null && isFinite(x.p.R) ? fmtN(x.p.R * 100, 1) + "%" : (x.p && x.p.achieved ? "حقق المستهدف" : "—");
-const catChip = x => x.p.status === "review" ? `<span class="cat c-review" title="${esc(pubReason(x.p))}">؟ قيد التحقق</span>` : `<span class="cat c-${x.cat}"><b aria-hidden="true">${CAT_SYM[x.cat]}</b> ${E.CAT[x.cat].ar}${x.p.achieved ? " · حقق المستهدف" : ""}</span>`;
+// مؤشرات «متوسط الفترة»: النسبة هي المتوسط ÷ المستهدف، لا سرعة التقدّم
+const perLbl = p => `${p.period.from}–${p.period.to}`;
+const rLbl = x => x.p && x.p.period ? "نسبة الإنجاز" : "نسبة التقدّم";
+const perRes = (x, p) => { const q = p.period; return `متوسط ${perLbl(p)}${q.closed ? "" : ` حتى ${p.latest.y}`} هو ${fv(x, q.avg)}، والمستهدف ${p.down ? "أقل من " : ""}${fv(x, p.T)}`; };
+const perTrend = (x, p) => p.period.prev && p.period.trend ? `آخر قراءة ${fv(x, p.latest.val)} في ${p.latest.y}، وكانت ${fv(x, p.period.prev.val)} في ${p.period.prev.y}` : `آخر قراءة ${fv(x, p.latest.val)} في ${p.latest.y}`;
+const achTxt = p => p.period ? `حقق مستهدف ${p.TY}` : "حقق المستهدف";
+const rTxt = x => x.p && x.p.R != null && isFinite(x.p.R) ? fmtN(x.p.R * 100, 1) + "%" : (x.p && x.p.achieved ? (x.p.period ? (x.p.down ? "تحت السقف" : fmtN(x.p.period.ratio * 100, 1) + "%") : "حقق المستهدف") : "—");
+const catChip = x => x.p.status === "review" ? `<span class="cat c-review" title="${esc(pubReason(x.p))}">؟ قيد التحقق</span>` : `<span class="cat c-${x.cat}"><b aria-hidden="true">${CAT_SYM[x.cat]}</b> ${E.CAT[x.cat].ar}${x.p.achieved ? " · " + achTxt(x.p) : ""}</span>`;
 function ruleTxt(p){
+  if (p.period && p.status === "ok"){
+    if (p.achieved) return `متوسط الفترة ${perLbl(p)} حقق المستهدف ← على المسار`;
+    const q = fmtN(p.R * 100, 1) + "%";
+    if (p.period.closed && p.R > 0.9) return `انتهت الفترة ${perLbl(p)} ولم يتحقق مستهدفها (نسبة الإنجاز ${q}) ← يحتاج تحسيناً`;
+    return p.cat === "on_track" ? `نسبة الإنجاز ${q} أكبر من 90% ← على المسار` : p.cat === "needs" ? `نسبة الإنجاز ${q} بين 50% و90% ← يحتاج تحسيناً` : `نسبة الإنجاز ${q} أقل من 50% ← متأخر عن المسار`;
+  }
   if (p.achieved) return "آخر قراءة بلغت المستهدف أو تجاوزته ← على المسار (لا تُحسب نسبة التقدّم)";
   if (p.status === "review") return "لم يُصنَّف: " + pubReason(p);
   if (!isFinite(p.R)) return p.reason || "لا يمكن الحساب";
@@ -272,11 +284,11 @@ function ruleTxt(p){
   if (p.cat === "needs") return `نسبة التقدّم ${r} بين 50% و90% ← يحتاج تحسيناً`;
   return `نسبة التقدّم ${r} أقل من 50% مع تقدم في الاتجاه المطلوب ← متأخر عن المسار`;
 }
-function gapTxt(x){ const p = x.p; if (p.achieved) return "0"; if (p.T == null || !p.latest) return "—"; return p.field === "r" ? fmtN(Math.abs(p.T - p.latest.val), 0) + " مرتبة" : x.pct ? fmtN(Math.abs(p.T - p.latest.val)*100, 2) + " نقطة مئوية" : fmtN(Math.abs(p.T - p.latest.val)); }
+function gapTxt(x){ const p = x.p; if (p.achieved) return "0"; if (p.period) return x.pct ? fmtN(Math.abs(p.T - p.period.avg)*100, 2) + " نقطة مئوية" : fmtN(Math.abs(p.T - p.period.avg)); if (p.T == null || !p.latest) return "—"; return p.field === "r" ? fmtN(Math.abs(p.T - p.latest.val), 0) + " مرتبة" : x.pct ? fmtN(Math.abs(p.T - p.latest.val)*100, 2) + " نقطة مئوية" : fmtN(Math.abs(p.T - p.latest.val)); }
 const ageCls = a => a == null ? "" : a <= 1 ? "" : a === 2 ? "warn" : "bad";
 const ageTxt = a => a == null ? "بلا قراءة" : a <= 0 ? "هذا العام" : a === 1 ? "قبل سنة" : a === 2 ? "قبل سنتين" : `قبل ${a} سنوات`;
 const badge = x => `<span class="badge ${EVAL[x.ev].cls}">${EVAL[x.ev].label}</span>`;
-const methTxt = m => m === "CAGR" ? "نمو سنوي مركّب (CAGR)" : "خطي";
+const methTxt = m => m === "PeriodAvg" ? "متوسط الفترة" : m === "CAGR" ? "نمو سنوي مركّب (CAGR)" : "خطي";
 const rateTxt = (x, v) => v == null || !isFinite(v) ? "—" : x.p.method === "CAGR" ? fmtN(v*100, 2) + "% سنوياً" : x.p.field === "r" ? fmtN(v, 2) + " مرتبة سنوياً" : x.pct ? fmtN(v*100, 3) + " نقطة مئوية سنوياً" : fmtN(v, 3) + " سنوياً";
 
 /* ================= filtering ================= */
@@ -396,6 +408,8 @@ function chartSVG(x, opts){
   else if (tgtV != null) g += `<line x1="${L}" x2="${W-R}" y1="${Y(sc(tgtV))}" y2="${Y(sc(tgtV))}" stroke="var(--good)" stroke-dasharray="2 4" stroke-width="1.5"/>`;
   if (path.length > 1) g += `<path d="${line(path, r=>r.p)}" fill="none" stroke="var(--sand)" stroke-width="2" stroke-dasharray="5 4"/>`;
   const act = pts.filter(r => (r.kind||"فعلية") === "فعلية");
+  const pa = x.p && x.p.status === "ok" && x.p.period && x.p.period.from >= ST.from ? x.p : null;   // خط متوسط الفترة
+  if (pa) g += `<line x1="${X(pa.used[0].y)}" x2="${X(pa.latest.y)}" y1="${Y(sc(pa.period.avg))}" y2="${Y(sc(pa.period.avg))}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 3"/>`;
   if (fc && pts.length){
     const l = pts[pts.length-1];
     g += `<path d="M${X(l.y)} ${Y(sc(l.v))} L${X(fc.y)} ${Y(sc(fc.hi))} L${X(fc.y)} ${Y(sc(fc.lo))} Z" fill="var(--muted)" opacity=".12"/><path d="M${X(l.y)} ${Y(sc(l.v))} L${X(fc.y)} ${Y(sc(fc.point))}" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="4 4"/><circle cx="${X(fc.y)}" cy="${Y(sc(fc.point))}" r="4" fill="var(--surface)" stroke="var(--muted)" stroke-width="2"/>`;
@@ -407,7 +421,7 @@ function chartSVG(x, opts){
   // hover targets
   const yset = [...new Set([...pts.map(r=>r.y), ...path.map(r=>r.y)])].sort((a,b)=>a-b);
   yset.forEach((y,i) => { const xl = i ? (X(yset[i-1]) + X(y))/2 : L, xr = i < yset.length-1 ? (X(y) + X(yset[i+1]))/2 : W-R; g += `<rect x="${xl}" y="${T}" width="${Math.max(1,xr-xl)}" height="${H-T-B}" fill="transparent" data-hy="${y}"/>`; });
-  return g + `</svg><div class="legend"><span><i style="background:var(--accent)"></i>قراءة فعلية</span>${pts.some(r=>(r.kind||"فعلية")!=="فعلية")?`<span><i style="background:#b8862f"></i>قراءة تقديرية أو أولية (دائرة مفرغة)</span>`:""}${path.length>1?`<span><i style="background:var(--sand)"></i>المسار المستهدف</span>`:""}<span><i style="background:var(--good)"></i>${ST.ty===2030&&x.range?"نطاق المستهدف":"مستهدف "+ST.ty}</span>${fc?`<span><i style="background:var(--muted)"></i>توقع إحصائي ونطاق 80%</span>`:""}${pts.some(r=>r.brk)?`<span><i style="background:var(--bad)"></i>تغيّر التعريف</span>`:""}</div>`;
+  return g + `</svg><div class="legend"><span><i style="background:var(--accent)"></i>قراءة فعلية</span>${pts.some(r=>(r.kind||"فعلية")!=="فعلية")?`<span><i style="background:#b8862f"></i>قراءة تقديرية أو أولية (دائرة مفرغة)</span>`:""}${path.length>1?`<span><i style="background:var(--sand)"></i>المسار المستهدف</span>`:""}${pa?`<span><i style="background:var(--ink)"></i>متوسط ${perLbl(pa)}</span>`:""}<span><i style="background:var(--good)"></i>${ST.ty===2030&&x.range?"نطاق المستهدف":"مستهدف "+ST.ty}</span>${fc?`<span><i style="background:var(--muted)"></i>توقع إحصائي ونطاق 80%</span>`:""}${pts.some(r=>r.brk)?`<span><i style="background:var(--bad)"></i>تغيّر التعريف</span>`:""}</div>`;
 }
 function tipFor(x, y){
   const r = x.series.find(s => s.y === y) || {};
@@ -429,6 +443,17 @@ function calcDetails(x){
     <div><b>القراءات المستخدمة:</b> ${used}</div>${exc ? `<div><b>غير مستخدمة:</b> ${esc(exc)}</div>` : ""}`;
   if (p.status === "dev") return body + `<div class="msg"><b>قيد التطوير:</b> ${esc(pubReason(p))}. تُعرض القراءات واتجاهها للاطلاع، ولا يدخل المؤشر في نسب الأداء حتى يُعتمد مستهدفه.</div>`;
   if (p.status === "review") return body + `<div class="msg warn"><b>قيد التحقق:</b> ${esc(pubReason(p))}. لا يُصنَّف أداؤه حتى تُؤكَّد بياناته.</div>${isFinite(p.previewR) ? `<div class="small muted">للاطلاع فقط (غير معتمد): نسبة التقدّم بالبيانات الحالية = ${fmtN(p.previewR*100,1)}%.</div>` : ""}`;
+  if (p.period){
+    const q = p.period;
+    return `<div><b>الطريقة:</b> متوسط الفترة ${perLbl(p)} مقارنة بمستهدف الفترة نفسها</div>
+    <div><b>القراءات المستخدمة:</b> ${used}</div>${exc ? `<div><b>غير مستخدمة:</b> ${esc(exc)}</div>` : ""}
+    <div>المتوسط = مجموع القراءات ÷ عددها: <code>(${p.used.map(u => fv(x, u.val)).join(" + ")}) ÷ ${q.n} = ${fv(x, q.avg)}</code></div>
+    <div>المستهدف: ${esc((p.down ? "أقل من " : "") + fv(x, p.T))}</div>
+    ${q.ratio != null && !p.down ? `<div>نسبة الإنجاز = المتوسط ÷ المستهدف: <code>${fmtN(q.ratio*100, 1)}%</code></div>` : ""}
+    ${q.closed ? "" : `<div>المطلوب في السنوات الباقية (${q.left}): متوسط <code>${fv(x, q.need)}</code></div>`}
+    <div><b>القاعدة المطبّقة:</b> ${esc(ruleTxt(p))}</div>
+    <div class="small muted">مستهدف هذا المؤشر متوسط لفترة خمس سنوات، فلا يُقارن بقراءة سنة واحدة. سنة 2020 خط أساس ولا تدخل في المتوسط. القواعد: تحقّق المستهدف ← على المسار · إنجاز أكثر من 90% في فترة لم تنتهِ ← على المسار · من 50% إلى 90%، أو فترة انتهت دون تحقيق المستهدف ← يحتاج تحسيناً · أقل من 50% ← متأخر عن المسار.</div>`;
+  }
   if (p.status !== "ok" && !p.achieved) return body + `<div><b>النتيجة:</b> ${esc(p.reason || "لا يمكن الحساب")}</div>`;
   if (p.achieved && p.R == null) return body + `<div><b>القاعدة المطبّقة:</b> ${esc(ruleTxt(p))}</div><div><b>النتيجة:</b> آخر قراءة (${fvf(x, p.latest.val, f)} في ${p.latest.y}) بلغت المستهدف${p.T != null ? " (" + fvf(x, p.T, f) + ")" : ""}، فالتصنيف «على المسار» دون حساب نسبة التقدّم.</div>`;
   const F = p.first, L = p.latest, raw = v => f === "r" ? fmtN(v,0) : x.pct ? fmtN(v*100,3) + "%" : fmtN(v,4);
@@ -539,10 +564,11 @@ function openDrawer(id, target){
       </div>
       ${chartSVG(x, {fc: x.showFc ? x.el.forecast : null, fcYear: x.showFc ? x.el.forecast.y : 0})}
       ${lastOut}
-      <div class="sec"><div class="hd"><h3>التقدّم نحو مستهدف ${ST.ty}</h3>${catChip(x)}</div>
-        <div class="dtiles"><div class="tile"><small>نسبة التقدّم نحو المستهدف</small><b class="num">${N(rTxt(x))}</b></div><div class="tile"><small>الفجوة المتبقية</small><b class="num" style="font-size:16px">${N(gapTxt(x))}</b></div><div class="tile"><small>الطريقة</small><b style="font-size:15px">${methTxt(p.method)}</b></div>
+      <div class="sec"><div class="hd"><h3>${p.period && p.status === "ok" ? "نتيجة الفترة " + perLbl(p) : "التقدّم نحو مستهدف " + ST.ty}</h3>${catChip(x)}</div>
+        ${p.period && p.status === "ok" ? `<div class="dtiles"><div class="tile"><small>متوسط الفترة${p.period.closed ? "" : " حتى " + p.latest.y}</small><b class="num">${N(fv(x, p.period.avg))}</b></div><div class="tile"><small>مستهدف الفترة${p.down ? " (أقل من)" : ""}</small><b class="num">${N(fv(x, p.T))}</b></div><div class="tile"><small>نسبة الإنجاز</small><b class="num" style="font-size:16px">${N(p.down && p.achieved ? "تحت السقف" : fmtN(p.period.ratio*100, 1) + "%")}</b></div>${p.period.closed ? "" : `<div class="tile"><small>المطلوب في السنوات الباقية</small><b class="num" style="font-size:16px">${N(fv(x, p.period.need))}</b></div>`}</div><p class="small muted" style="margin:6px 0 0">${esc(whyTxt(x))}</p>
+      </div>` : `<div class="dtiles"><div class="tile"><small>نسبة التقدّم نحو المستهدف</small><b class="num">${N(rTxt(x))}</b></div><div class="tile"><small>الفجوة المتبقية</small><b class="num" style="font-size:16px">${N(gapTxt(x))}</b></div><div class="tile"><small>الطريقة</small><b style="font-size:15px">${methTxt(p.method)}</b></div>
           <div class="tile"><small>المعدل الفعلي</small><b class="num" style="font-size:14px">${N(rateTxt(x, p.actual))}</b></div><div class="tile"><small>المعدل المطلوب</small><b class="num" style="font-size:14px">${N(rateTxt(x, p.required))}</b></div><div class="tile"><small>الأهلية</small><b style="font-size:14px"><span class="lv lv${x.el.level}">${x.el.level}</span> ${LV_LABEL[x.el.level]}</b></div></div>
-      </div>
+      </div>`}
       `}
       ${ncsiHTML(x)}
       ${releaseHTML(x)}
@@ -653,7 +679,7 @@ const IND_COLS = [["code","الرمز"],["set","المجموعة"],["axis","ال
   ["calc","طريقة حساب التقدم"],["agg","نوع التجميع"],["cap","سقف أهلية التحليل"],["approval","حالة الاعتماد المنهجي"],["challenges","التحديات"],["explain","ملاحظات تفسيرية"],["initiatives","المبادرات المرتبطة"],["factors","العوامل المؤثرة (البطاقة)"],["supporting","المؤشرات المساندة (البطاقة)"],["risk","تقدير عدم التحقق (البطاقة)"]];
 const NUM_KEYS = new Set(["base","t30","t30hi","t30rank","t40","ncsi_step","ncsi_year"]);
 const RD_COLS = ["الرمز","اسم المؤشر (للعرض فقط)","السنة","القيمة","الترتيب","المصدر","نوع القراءة","انقطاع السلسلة (تغيير التعريف)","موثوقية المصدر","ملاحظة"];
-const LISTS = { calc:["Linear","CAGR"], agg:Object.values(E.AGG), cap:Object.values(E.CAPS), approval:["قيد المراجعة","معتمد","مرفوض"], kind:["فعلية","تقديرية","أولية"], rel:["عالية","متوسطة","منخفضة","غير مقيّمة"] };
+const LISTS = { calc:["Linear","CAGR","PeriodAvg"], agg:Object.values(E.AGG), cap:Object.values(E.CAPS), approval:["قيد المراجعة","معتمد","مرفوض"], kind:["فعلية","تقديرية","أولية"], rel:["عالية","متوسطة","منخفضة","غير مقيّمة"] };
 let DL = null;
 function exportTemplate(){
   if (!isAdmin()){ toast("تصدير البيانات متاح للمسؤول فقط"); return; }
@@ -717,7 +743,7 @@ function parseWorkbook(wb){
     NUM_KEYS.forEach(k => { const n = num(o[k]); if (Number.isNaN(n)) Er.push(`${at}: «${IND_COLS.find(c=>c[0]===k)[1]}» ليس رقماً.`); else o[k] = n; });
     o.active = o.active === "لا" ? "لا" : "نعم";
     o.dup = o.dup ? String(o.dup).trim().toUpperCase().replace(/\s/g,"") : null;
-    o.calc = o.calc ? String(o.calc).trim() : "Linear"; if (!LISTS.calc.includes(o.calc)) Er.push(`${at}: طريقة حساب التقدم يجب أن تكون Linear أو CAGR.`);
+    o.calc = o.calc ? String(o.calc).trim() : "Linear"; if (!LISTS.calc.includes(o.calc)) Er.push(`${at}: طريقة حساب التقدم يجب أن تكون Linear أو CAGR أو PeriodAvg (متوسط الفترة).`);
     if (o.calc === "CAGR" && (o.unit === "%" || o.unit === "ترتيب")) Er.push(`${at}: لا يُستخدم CAGR مع ${o.unit === "%" ? "النسب" : "الترتيب"}.`);
     if (o.agg != null && !LISTS.agg.includes(o.agg)) Er.push(`${at}: نوع التجميع «${o.agg}» غير معروف.`);
     o.cap = o.cap || "تلقائي"; if (!LISTS.cap.includes(o.cap)) Er.push(`${at}: سقف أهلية التحليل «${o.cap}» غير معروف.`);
@@ -953,7 +979,7 @@ function renderFocus(){
   if (!items.some(x => x.id === ST.fInd)) ST.fInd = items.length ? items[0].id : null;
   $("#f-list").innerHTML = items.map(x => `<button class="frow" data-fsel="${x.id}" aria-pressed="${x.id === ST.fInd}" style="--c:${x.p.status === "review" ? "var(--k-back)" : CAT_C[x.cat]}">
       <span class="t">${esc(x.name)}</span>
-      <span class="r"><span>${N(curTxt(x))}${x.cur ? " · " + x.cur.y : ""} ← ${N(targetTxt(x))}</span><span>التقدّم <b style="color:var(--ink)">${N(rTxt(x))}</b></span></span>
+      <span class="r"><span>${N(curTxt(x))}${x.cur ? " · " + x.cur.y : ""} ← ${N(targetTxt(x))}</span><span>${x.p.period ? "الإنجاز" : "التقدّم"} <b style="color:var(--ink)">${N(rTxt(x))}</b></span></span>
       <span class="r">${catChip(x)}<span class="code">${x.id}</span></span></button>`).join("") || `<div class="empty">لا توجد مؤشرات.</div>`;
   $("#v-focus").style.setProperty("--axc", AXC[ST.fAxis]);
   $("#fd-axis").innerHTML = AXES.map((a, i) => RAW.some(x => inSet(x) && x.axis === a) ? `<option value="${i}" ${i === ST.fAxis ? "selected" : ""}>${esc(a)}</option>` : "").join("");
@@ -974,8 +1000,8 @@ function focusCardHTML(x){
     <div class="q4">
       <div><small>آخر قراءة</small><b class="num">${N(curTxt(x))}</b><div class="sub">${x.cur ? x.cur.y + (pubSrc(x.cur.src, x) ? " · " + escB(pubSrc(x.cur.src, x), 1) : "") : ""}</div></div>
       <div><small>مستهدف ${ST.ty}</small><b class="num">${N(targetTxt(x))}</b></div>
-      <div><small title="نسبة التقدّم نحو المستهدف">نسبة التقدّم</small><b class="num" style="color:${col}">${N(rTxt(x))}</b></div>
-      <div><small>${pace ? "المتحقق سنوياً" : "الفجوة المتبقية"}</small><b class="num">${pace ? N(rateTxt(x, p.actual).split(" ")[0]) : N(gapTxt(x))}</b>${pace ? `<div class="sub">المطلوب ${N(rateTxt(x, p.required).split(" ")[0])}</div>` : ""}</div>
+      <div><small>${rLbl(x)}</small><b class="num" style="color:${col}">${N(rTxt(x))}</b></div>
+      ${p.period && p.status === "ok" ? `<div><small>متوسط ${perLbl(p)}</small><b class="num">${N(fv(x, p.period.avg))}</b><div class="sub">مستهدف الفترة ${p.down ? "أقل من " : ""}${N(fv(x, p.T))}</div></div>` : `<div><small>${pace ? "المتحقق سنوياً" : "الفجوة المتبقية"}</small><b class="num">${pace ? N(rateTxt(x, p.actual).split(" ")[0]) : N(gapTxt(x))}</b>${pace ? `<div class="sub">المطلوب ${N(rateTxt(x, p.required).split(" ")[0])}</div>` : ""}</div>`}
     </div>
     <p class="why">${esc(whyTxt(x))}</p>
     <div class="acts"><a class="btn primary" href="#i-${x.id}">التفاصيل والمنهجية ←</a>${shareBtns(x.id)}</div>
@@ -992,7 +1018,8 @@ function sortFocus(list){
 function sparkSVG(x){
   const pts = (x.p && x.p.used && x.p.used.length ? x.p.used : []).map(s => [s.y, s.val]);   // نفس القراءات ونفس الوحدة التي دخلت الحساب
   const inv = x.p && x.p.field === "r";
-  const T = x.p && x.p.T != null && isFinite(x.p.T) ? x.p.T : null, TY = ST.ty;
+  const tv = x.p && x.p.period ? (ST.ty === 2040 ? x.t40 : x.t30n) : x.p && x.p.T;
+  const T = tv != null && isFinite(tv) ? tv : null, TY = ST.ty;
   if (pts.length < 2 && T == null) return "";
   const xs = pts.map(p => p[0]).concat(T != null ? [TY] : []), ys = pts.map(p => p[1]).concat(T != null ? [T] : []);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
@@ -1015,6 +1042,7 @@ function whyTxt(x){
   const p = x.p || {};
   if (p.status === "dev") return pubReason(p) + "، فلا يدخل في نسب الأداء.";
   if (p.status === "review") return pubReason(p) || "بيانات المؤشر قيد التحقق قبل التصنيف.";
+  if (p.period && p.status === "ok") return `${perRes(x, p)}${p.achieved ? ": تحقق" : p.period.closed ? ": لم يتحقق" : `. المطلوب في السنوات الباقية ${fv(x, p.period.need)}`}. ${perTrend(x, p)}.`;
   if (p.achieved) return "حقق المستهدف بآخر قراءة.";
   if (!CLASSIFIED.has(x.cat)) return "لا يكفي ما لديه من قراءات أو مستهدف لحساب التقدم.";
   if (p.actual != null && isFinite(p.actual) && p.required != null && isFinite(p.required)) return `المطلوب ${rateTxt(x, p.required)}، والمتحقق ${rateTxt(x, p.actual)}.`;
@@ -1032,7 +1060,7 @@ function renderFocusMobile(ax, pris, items, s){
       <h3>${esc(x.name)}</h3>
       ${sparkSVG(x)}
       <div class="big"><div><small>آخر قراءة${x.cur ? " · " + x.cur.y : ""}</small><b class="num">${N(curTxt(x))}</b></div><div><small>مستهدف ${ST.ty}</small><b class="num">${N(targetTxt(x))}</b></div></div>
-      <div class="rr"><span class="small muted" title="نسبة التقدّم نحو المستهدف">نسبة التقدّم</span><b class="num">${N(rTxt(x))}</b></div>
+      <div class="rr"><span class="small muted">${rLbl(x)}</span><b class="num">${N(rTxt(x))}</b></div>
       <p class="why">${esc(whyTxt(x))}</p>
       <div style="display:flex;gap:8px;align-items:center"><a class="more" href="#i-${x.id}" style="flex:1;text-align:center;text-decoration:none">كل التفاصيل والمنهجية ←</a>${shareBtns(x.id)}</div></article>`).join("") || `<div class="empty">لا توجد مؤشرات.</div>`;
   const cnt = id => { const k = items.findIndex(x => x.id === id); $("#fm-count").textContent = k >= 0 ? `المؤشر ${k + 1} من ${items.length}` : ""; };
@@ -1281,7 +1309,7 @@ $("#admin-out").addEventListener("click", () => {
 const shareBtns = id => `<span class="shr"><button class="btn" data-sharecopy="${id}" title="نسخ بيانات المؤشر نصاً">نسخ</button><button class="btn" data-shareimg="${id}" title="حفظ بطاقة المؤشر صورة (PNG)">صورة</button><button class="btn" data-sharepdf="${id}" title="حفظ بطاقة المؤشر ملف PDF">PDF</button></span>`;
 const today = () => new Date().toLocaleDateString("ar-OM-u-nu-latn", {year:"numeric", month:"long", day:"numeric"});
 const LRM = "‎", lt = v => /^[-−+]?\d/.test(String(v)) ? LRM + v + LRM : v;   // حتى تظهر الأرقام والنسب صحيحة داخل النص العربي
-const catTxt = x => x.p.status === "review" ? "قيد التحقق" : E.CAT[x.cat].ar + (x.p.achieved ? " · حقق المستهدف" : "");
+const catTxt = x => x.p.status === "review" ? "قيد التحقق" : E.CAT[x.cat].ar + (x.p.achieved ? " · " + achTxt(x.p) : "");
 const srcOf = (x, r) => pubSrc(r && r.src) || pubSrc(x.src) || x.issuer || "";
 function shareText(x){
   const L = [`${x.name} (${x.id})`, `${x.axis} ‹ ${x.priority}`, ""];
@@ -1294,7 +1322,8 @@ function shareText(x){
     L.push(`آخر قراءة: ${c ? lt(curTxt({...x, cur:c})) + " (" + c.y + (c.kind && c.kind !== "فعلية" ? "، " + c.kind : "") + ")" : "لا توجد قراءة"}`);
     if (x.base != null) L.push(`خط الأساس: ${lt(fv(x, x.base))}`);
     L.push(`مستهدف 2030: ${lt(targetTxt(x, 2030))} · مستهدف 2040: ${lt(targetTxt(x, 2040))}`);
-    L.push(`التصنيف: ${catTxt(x)}` + (x.p.R != null && isFinite(x.p.R) ? ` · نسبة التقدّم: ${lt(rTxt(x))}` : ""));
+    L.push(`التصنيف: ${catTxt(x)}` + (x.p.R != null && isFinite(x.p.R) ? ` · ${rLbl(x)}: ${lt(rTxt(x))}` : ""));
+    if (x.p.period && x.p.status === "ok") L.push(lt(whyTxt(x)));
     const s = srcOf(x, c); if (s) L.push(`المصدر: ${s}`);
   }
   L.push("", `لوحة مؤشرات رؤية عُمان 2040 · ${today()}`);
@@ -1315,7 +1344,7 @@ function sharePDF(id){
     : `${tiles(x)}${chartSVG(x)}${table(x)}`;
   ps.innerHTML = `<div class="ph"><div><b>لوحة مؤشرات رؤية عُمان 2040</b><div class="path">${esc(today())}</div></div>${logo ? `<img src="${logo.src}" alt="">` : ""}</div>
     <div class="path">${esc(x.axis)} ‹ ${esc(x.priority)}</div><h1>${esc(x.name)}</h1>
-    <div class="path">${x.id} · التصنيف: <b>${esc(catTxt(x))}</b>${!x.kids && x.p.R != null && isFinite(x.p.R) ? " · نسبة التقدّم نحو مستهدف " + ST.ty + ": " + N(rTxt(x)) : ""}</div>
+    <div class="path">${x.id} · التصنيف: <b>${esc(catTxt(x))}</b>${!x.kids && x.p.R != null && isFinite(x.p.R) ? " · " + (x.p.period ? "نسبة الإنجاز للفترة " + perLbl(x.p) : "نسبة التقدّم نحو مستهدف " + ST.ty) + ": " + N(rTxt(x)) : ""}</div>
     ${body}
     <div class="path" style="margin-top:8px">مصدر البيانات: ${escB(pubSrc(x.src) || x.issuer || "—")}${x.freq ? " · الدورية: " + esc(x.freq) : ""}</div>
     <div class="pf"><span>لوحة مؤشرات رؤية عُمان 2040</span><span>${esc(today())}</span></div>`;
@@ -1387,7 +1416,7 @@ function drawCard(c, x){
   c.fillStyle = EXP.accent; c.fillRect(M, y, CW, 2.5); y += 14;
   txt(`${x.axis} ‹ ${x.priority}`, 13, {color:EXP.muted});
   txt(x.name, 24, {w:700, disp:1, lh:1.45});
-  const R = !x.kids && x.p.R != null && isFinite(x.p.R) ? ` · نسبة التقدّم نحو مستهدف ${ST.ty}: ${clean(rTxt(x))}` : "";
+  const R = !x.kids && x.p.R != null && isFinite(x.p.R) ? ` · ${x.p.period ? "نسبة الإنجاز للفترة " + perLbl(x.p) : "نسبة التقدّم نحو مستهدف " + ST.ty}: ${clean(rTxt(x))}` : "";
   txt(`${x.id} · التصنيف: ${catTxt(x)}${R}`, 14, {color:EXP.muted}); y += 10;
   const block = k => {
     /* tiles */
