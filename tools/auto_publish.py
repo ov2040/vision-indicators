@@ -93,7 +93,10 @@ def download(url):
 def sheets(raw):
     if raw[:2] != b'PK': return {}              # صفحة خطأ بدل ملف
     from python_calamine import CalamineWorkbook
-    wb = CalamineWorkbook.from_filelike(io.BytesIO(raw))
+    try: wb = CalamineWorkbook.from_filelike(io.BytesIO(raw))
+    except Exception as e:
+        import zipfile
+        raise RuntimeError(f'ملف لا يُقرأ ({e}): {zipfile.ZipFile(io.BytesIO(raw)).namelist()[:14]}')
     return {n: [[None if c == '' else c for c in r] for r in wb.get_sheet_by_name(n).to_python(skip_empty_area=False)] for n in wb.sheet_names}
 
 
@@ -145,9 +148,9 @@ def edition_series(m, data, get=download):
     else:                                       # الإصدار السابق غير متاح: المعايرة من عمود السنة السابقة داخل الملف الجديد
         c0 = {k: v for k, v in c1.items() if '{y-1}' in k[2]}; to = lambda k: (k[0], k[1], k[2].replace('{y-1}', '{y}'))
 
-    def read(known, d):
+    def read(known, d, near=None):            # near: الترتيب يُبحث عنه في صف القيمة نفسه فقط
         tol = 0.06 if d else 0.001
-        keys = [k for k, vs in c0.items() if len(vs) == 1 and abs(vs[0][0] - float(known)) <= tol]
+        keys = [k for k, vs in c0.items() if len(vs) == 1 and abs(vs[0][0] - float(known)) <= tol and (near is None or k[:2] in near)]
         vals = {round(v, d) for k in keys for v, _ in c1.get(to(k), ())}
         if len(vals) != 1:
             raise RuntimeError(f'موضع القيمة ملتبس أو تغيّر شكل الملف (مطابقات المعايرة {[k[2][:40] for k in keys][:4]}، قيم {sorted(vals)[:6]}، رؤوس {[k[2][:25] for k in c1][:12]})')
@@ -156,8 +159,9 @@ def edition_series(m, data, get=download):
     above = lambda cell: 1 + sum(1 for x in cell[1] if x is not None and x > cell[0]) if cell[1] else None
     v, keys = read(row[2], dec); r = None
     if row[3] is not None:
-        try: r = int(read(row[3], 0)[0])
-        except RuntimeError:
+        try: r = int(read(row[3], 0, {k[:2] for k in keys})[0])
+        except RuntimeError as e:
+            print(f'    الترتيب: {str(e)[:150]}؛ المحسوب للإصدار السابق {[above(c0[k][0]) for k in keys]} مقابل {row[3]}')
             # لا عمود ترتيب: يُحسب من درجات الدول، بشرط أن يعطي الحساب نفسه ترتيب الإصدار السابق الصحيح
             for k in keys:
                 new = c1.get(to(k))
