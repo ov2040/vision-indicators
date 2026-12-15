@@ -91,36 +91,43 @@ def download(url):
 
 
 def sheets(raw):
-    if raw[:2] != b'PK': return None            # صفحة خطأ بدل ملف
-    import openpyxl
-    wb = openpyxl.load_workbook(io.BytesIO(raw), data_only=True, read_only=True)
-    return {ws.title: [list(r) for r in ws.iter_rows(max_col=200, values_only=True)] for ws in wb.worksheets}
+    if raw[:2] != b'PK': return {}              # صفحة خطأ بدل ملف
+    from python_calamine import CalamineWorkbook
+    wb = CalamineWorkbook.from_filelike(io.BytesIO(raw))
+    return {n: [[None if c == '' else c for c in r] for r in wb.get_sheet_by_name(n).to_python(skip_empty_area=False)] for n in wb.sheet_names}
 
 
 norm = lambda s, y: re.sub(r'\s+', ' ', str(s).replace(str(y), '{y}').replace(str(y - 1), '{y-1}')).strip().lower()
-is_num = lambda c: isinstance(c, (int, float)) and not isinstance(c, bool)
 
 
 def num(c):
-    if is_num(c): return float(c)
+    if isinstance(c, (int, float)) and not isinstance(c, bool): return float(c)
     m = re.fullmatch(r'\s*=?\s*(-?\d+(?:\.\d+)?)\s*=?\s*', str(c or ''))
     return float(m.group(1)) if m else None
 
 
+is_oman = lambda r: any(isinstance(c, str) and c.strip().lower() in ('oman', 'omn') for c in r)
+is_txt = lambda c: isinstance(c, str) and c.strip() and num(c) is None
+
+
 def oman_cells(raw, y):
-    """كل خلية رقمية في صفوف عُمان، معرّفة بـ(الورقة، وصف الصف، رأس العمود)."""
+    """كل خلية رقمية في صفوف عُمان، معرّفة بـ(الورقة، وصف الصف، رأس العمود)، ومعها قيم العمود كله لحساب الترتيب."""
     out = {}
-    for title, rows in (sheets(raw) or {}).items():
-        hit = [k for k, r in enumerate(rows) if any(isinstance(c, str) and c.strip().lower() in ('oman', 'omn') for c in r)]
+    for title, rows in sheets(raw).items():
+        hit = [k for k, r in enumerate(rows) if is_oman(r)]
         if not hit: continue
-        head = rows[:min(hit[0], 8)]
+        # صف الرؤوس: أكثر صف فيه نصوص أو سنوات ضمن أول 20 صفاً
+        top = range(min(hit[0], 20))
+        if not top: continue
+        h = max(top, key=lambda k: (sum(1 for c in rows[k] if is_txt(c) or num(c) in (y, y - 1)), -k))
         for k in hit:
-            sig = tuple(norm(c, y) for c in rows[k] if isinstance(c, str) and num(c) is None)
+            # في الجداول ذات الصف الواحد لكل دولة لا حاجة لوصف الصف؛ وإلا فالوصف هو اسم المؤشر ورمزه
+            sig = () if len(hit) == 1 else tuple(norm(c, y) for c in rows[k] if is_txt(c))
             for j, c in enumerate(rows[k]):
-                v = num(c)
-                if v is None: continue
-                h = tuple(norm(r[j], y) for r in head if j < len(r) and r[j] is not None and (isinstance(r[j], str) and num(r[j]) is None or r[j] in (y, y - 1)))
-                if h: out.setdefault((norm(title, y), sig, h), set()).add(v)
+                v, name = num(c), rows[h][j] if j < len(rows[h]) else None
+                if v is None or name is None: continue
+                col = [num(r[j]) for r in rows[h + 1:] if j < len(r)] if len(hit) == 1 else None
+                out.setdefault((norm(title, y), sig, norm(name, y)), []).append((v, col))
     return out
 
 
@@ -129,20 +136,32 @@ def edition_series(m, data, get=download):
     ثم يقرأ الموضع نفسه من الإصدار الجديد. لا تُعاد قيمة إلا إن كان الموضع غير ملتبس."""
     y0, row = data.last(m['code'])
     y1 = y0 + int(m.get('step', 1)); url = m['url'].format(y=y1)
-    raw = get(url)
+    raw = get(url); m.pop('rank_note', None)
     if raw is None or raw[:2] != b'PK': print(f"    لم يصدر بعد: {url}"); return {}, url
+    c1, dec = oman_cells(raw, y1), int(m.get('dec', 1))
     raw0 = get(m['url'].format(y=y0))
-    if raw0 is None: raise RuntimeError('تعذر تنزيل الإصدار السابق للمعايرة')
-    c0, c1, dec = oman_cells(raw0, y0), oman_cells(raw, y1), int(m.get('dec', 1))
+    if raw0 is not None and raw0[:2] == b'PK':
+        c0 = oman_cells(raw0, y0); to = lambda k: k
+    else:                                       # الإصدار السابق غير متاح: المعايرة من عمود السنة السابقة داخل الملف الجديد
+        c0 = {k: v for k, v in c1.items() if '{y-1}' in k[2]}; to = lambda k: (k[0], k[1], k[2].replace('{y-1}', '{y}'))
 
     def read(known, d):
-        keys = [k for k, vs in c0.items() if len(vs) == 1 and round(next(iter(vs)), d) == round(float(known), d)]
-        vals = {round(v, d) for k in keys for v in c1.get(k, ())}
-        if len(vals) != 1: raise RuntimeError(f'موضع القيمة ملتبس أو تغيّر شكل الملف (مطابقات المعايرة {len(keys)}، قيم {sorted(vals)[:6]})')
-        return vals.pop()
-    v = read(row[2], dec)
-    try: r = int(read(row[3], 0)) if row[3] is not None else None
-    except RuntimeError as e: print(f'    الترتيب لم يُقرأ: {e}'); r = None
+        tol = 0.06 if d else 0.001
+        keys = [k for k, vs in c0.items() if len(vs) == 1 and abs(vs[0][0] - float(known)) <= tol]
+        vals = {round(v, d) for k in keys for v, _ in c1.get(to(k), ())}
+        if len(vals) != 1:
+            raise RuntimeError(f'موضع القيمة ملتبس أو تغيّر شكل الملف (مطابقات المعايرة {[k[2][:40] for k in keys][:4]}، قيم {sorted(vals)[:6]}، رؤوس {[k[2][:25] for k in c1][:12]})')
+        return vals.pop(), keys
+
+    above = lambda cell: 1 + sum(1 for x in cell[1] if x is not None and x > cell[0]) if cell[1] else None
+    v, keys = read(row[2], dec); r = None
+    if row[3] is not None:
+        try: r = int(read(row[3], 0)[0])
+        except RuntimeError:
+            # لا عمود ترتيب: يُحسب من درجات الدول، بشرط أن يعطي الحساب نفسه ترتيب الإصدار السابق الصحيح
+            for k in keys:
+                new = c1.get(to(k))
+                if new and above(c0[k][0]) == int(row[3]): r = above(new[0]); m['rank_note'] = '، والترتيب محسوب من درجات الدول'; break
     return {y1: (v, r)}, url
 
 

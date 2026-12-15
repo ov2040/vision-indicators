@@ -193,7 +193,7 @@ def api_requests(cfg, data, state, fetch=None, today=None, published=None):
                     props.append({'year': y, 'v': v, 'r': r, 'old': old[2], 'old_r': old[3], 'doc': True})
             # قراءات في التطبيق لا تظهر لدى الجهة إطلاقاً (تُذكر في الطلب للمراجعة، ولا تُحذف آلياً)
             missing = [] if kind == 'edition_file' else sorted(y for y, rr in have.items() if rr[2] is not None and y not in series)
-            src = f"{m['label']} — {API_NAME[kind]}" + (f" ({m.get('indicator') or m.get('cube')})" if m.get('indicator') or m.get('cube') else '')
+            src = f"{m['label']} — {API_NAME[kind]}" + (f" ({m.get('indicator') or m.get('cube')})" if m.get('indicator') or m.get('cube') else '') + m.get('rank_note', '')
             if (cfg.get('auto_publish') or {}).get('enabled'):
                 auto, props = ap_.split(props, have, series, today)
                 if auto: published += ap_.publish(data.ds, code, auto, src, url.replace('format=json&', ''), today, int(m.get('step', 1)))
