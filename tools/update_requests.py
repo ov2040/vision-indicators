@@ -321,7 +321,7 @@ def main():
             for line in r['body'].split('\n'):
                 if line.startswith('| 20') or line.startswith('- **'): print('     ', line)
     for d in published: print('  ✓ نشر تلقائي |', d['name'], d['year'], d['v'], 'الترتيب', d['r'])
-    if a.dry_run: return
+    if a.dry_run: ap_.selftest(cfg, Data(json.load(open(os.path.join(ROOT, 'data', 'dataset.json'), encoding='utf-8')))); return
     json.dump(published, open(a.auto_out, 'w', encoding='utf-8'), ensure_ascii=False)
     if published:
         data.ds.setdefault('meta', {})['built'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ')

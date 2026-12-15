@@ -161,6 +161,20 @@ def undp_series(m, data, get=download):
     raise RuntimeError('لم يُعثر على ملف السلسلة')
 
 
+def selftest(cfg, data, get=download):
+    """تجربة على ملفات حقيقية (في التشغيل التجريبي فقط): يستخرج آخر قراءة معروفة كأنها إصدار جديد، ويقارنها بالتطبيق."""
+    for m in cfg.get('edition_file') or []:
+        have = data.read.get(m['code'], {}); y1, row = data.last(m['code']); y0 = y1 - int(m.get('step', 1))
+        if y0 not in have: continue
+        class Past:
+            last = staticmethod(lambda code: (y0, have[y0]))
+        try:
+            v, r = edition_series(m, Past, get)[0][y1]
+            same = abs(v - row[2]) < 0.06 and (r is None or row[3] is None or r == int(row[3]))
+            print(f"  اختبار {m['code']} {y1}: من الملف {v} (الترتيب {r}) — في التطبيق {row[2]} ({row[3]}) → {'مطابق' if same else 'غير مطابق'}")
+        except Exception as e: print(f"  اختبار {m['code']} {y1}: لم ينجح ({type(e).__name__}: {e})")
+
+
 # ---------------------------------------------------------------- الإشعار
 def notice(done):
     shown = [d for d in done if not d.get('dup')] or done
