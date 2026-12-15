@@ -1,5 +1,5 @@
 {
-  "_about": "ربط مؤشرات التطبيق بمصادرها لتوليد طلبات التحديث آلياً. ncsi: إصدارات المركز الوطني للإحصاء والمعلومات كما يرصدها «مستودع البيانات والتقارير» (يُطابَق عنوان الإصدار بالعربية؛ كل الكلمات في match يجب أن تظهر). worldbank / who / oec: مؤشرات تُسحب قيمتها مباشرة من واجهة بيانات الجهة المُصدِرة (البنك الدولي، منظمة الصحة العالمية، مرصد التعقيد الاقتصادي). release_watch: مؤشرات دولية بلا واجهة بيانات يُرصد صدور إصدارها الجديد من موقع الجهة (next_edition: ظهور صفحة الإصدار القادم، {y} سنته؛ page_value: تغيّر قيمة معروضة). release_calendar: تنبيه عند حلول موعد الإصدار (rel_due) للمؤشرات الدولية التي لا تتيح جهتها واجهة بيانات. auto_publish: قراءة السنة الجديدة من مصدر الجهة تُنشر تلقائياً بعد الفحوص؛ enabled=false يعيد كل شيء إلى الاعتماد اليدوي. edition_file: إصدار سنوي في ملف إكسل ({y} سنة الإصدار). undp: ملف السلسلة الكاملة لمؤشر التنمية البشرية.",
+  "_about": "ربط مؤشرات التطبيق بمصادرها لتوليد طلبات التحديث آلياً. ncsi: إصدارات المركز الوطني للإحصاء والمعلومات كما يرصدها «مستودع البيانات والتقارير» (يُطابَق عنوان الإصدار بالعربية؛ كل الكلمات في match يجب أن تظهر). worldbank / who / oec: مؤشرات تُسحب قيمتها مباشرة من واجهة بيانات الجهة المُصدِرة (البنك الدولي، منظمة الصحة العالمية، مرصد التعقيد الاقتصادي). release_watch: مؤشرات دولية بلا واجهة بيانات يُرصد صدور إصدارها الجديد من موقع الجهة (next_edition: ظهور صفحة الإصدار القادم، {y} سنته؛ page_value: تغيّر قيمة معروضة). release_calendar: تنبيه عند حلول موعد الإصدار (rel_due) للمؤشرات الدولية التي لا تتيح جهتها واجهة بيانات. auto_publish: قراءة السنة الجديدة من مصدر الجهة تُنشر تلقائياً بعد الفحوص؛ enabled=false يعيد كل شيء إلى الاعتماد اليدوي. edition_file: إصدار سنوي في ملف إكسل ({y} سنة الإصدار). undp: ملف السلسلة الكاملة لمؤشر التنمية البشرية. unctad: ملف التنزيل المجمّع للأونكتاد. page_series: قيمة وترتيب عُمان من صفحتها في موقع الجهة، وتبقى باعتماد المسؤول.",
   "hub_publications": "https://raw.githubusercontent.com/ov2040/reports-hub/main/data/publications.json",
   "ncsi": [
     {
@@ -168,29 +168,11 @@
       "indicator": "EG.GDP.PUSE.KO.PP.KD",
       "source": 2,
       "label": "البنك الدولي — مؤشرات التنمية العالمية (WDI)، الناتج المحلي لكل وحدة طاقة"
-    },
-    {
-      "code": "O-71",
-      "indicator": "GOV_WGI_GE.EST",
-      "source": 3,
-      "label": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الكفاءة الحكومية"
-    },
-    {
-      "code": "O-24",
-      "indicator": "GOV_WGI_RQ.EST",
-      "source": 3,
-      "label": "البنك الدولي — مؤشرات الحوكمة العالمية (WGI)، الجودة التنظيمية"
     }
   ],
   "who": [
     {
       "code": "U-15",
-      "indicator": "WHOSIS_000002",
-      "dim1": "SEX_BTSX",
-      "label": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان)"
-    },
-    {
-      "code": "O-10",
       "indicator": "WHOSIS_000002",
       "dim1": "SEX_BTSX",
       "label": "منظمة الصحة العالمية — تقديرات الصحة العالمية، سنوات الحياة الصحية المتوقعة عند الولادة (الجنسان)"
@@ -236,11 +218,6 @@
       "label": "المنظمة العالمية للملكية الفكرية (WIPO) — مؤشر الابتكار العالمي"
     },
     {
-      "code": "O-01",
-      "url": "https://www.wipo.int/edocs/pubdocs/en/wipo-pub-2000-{y}-tech1.xlsx",
-      "label": "المنظمة العالمية للملكية الفكرية (WIPO) — مؤشر الابتكار العالمي"
-    },
-    {
       "code": "O-51",
       "url": "https://static.heritage.org/index/data/{y}/{y}_indexofeconomicfreedom_data.xlsx",
       "label": "مؤسسة هيريتيج — مؤشر الحرية الاقتصادية"
@@ -250,6 +227,30 @@
       "url": "https://images.transparencycdn.org/images/CPI{y}_Results.xlsx",
       "dec": 0,
       "label": "منظمة الشفافية الدولية — مؤشر مدركات الفساد"
+    },
+    {
+      "code": "O-59",
+      "url": "https://epi.yale.edu/{y}/downloads",
+      "link": "href=\"([^\"]*epi\\d{4}results[^\"]*\\.xlsx)\"",
+      "prev_file": "https://epi.yale.edu/sites/default/files/2026-09/epi2026results2026-07-07.xlsx",
+      "gaps": [
+        2
+      ],
+      "step": 2,
+      "no_test": true,
+      "label": "جامعة ييل — مؤشر الأداء البيئي"
+    },
+    {
+      "code": "O-09",
+      "url": "https://www.prosperityindex.com/downloads/Legatum_Prosperity_Index_{y}_Data_Sheet.xlsx",
+      "gaps": [
+        1,
+        2,
+        3
+      ],
+      "dec": 2,
+      "no_test": true,
+      "label": "معهد ليغاتم — مؤشر الازدهار، ركيزة الصحة"
     }
   ],
   "undp": [
@@ -261,5 +262,30 @@
   ],
   "auto_publish": {
     "enabled": true
-  }
+  },
+  "unctad": [
+    {
+      "code": "O-48",
+      "url": "https://unctadstat-api.unctad.org/bulkdownload/US.ConcentDiversIndices/US_ConcentDiversIndices",
+      "label": "الأونكتاد — مؤشر تركز المنتجات المصدّرة (UNCTADstat)"
+    }
+  ],
+  "page_series": [
+    {
+      "code": "O-37",
+      "url": "https://networkreadinessindex.org/country/oman/",
+      "year": "/reports/(?:countries/)?(20\\d\\d)/",
+      "value": "Score\\s+(\\d+\\.\\d+)",
+      "rank": "Rank\\s+(\\d+)",
+      "label": "معهد بورتلانز — مؤشر جاهزية الشبكات"
+    },
+    {
+      "code": "O-02",
+      "url": "https://www.globaltalentcompetitivenessindex.org/country/oman",
+      "year": "/reports/(?:countries/)?(20\\d\\d)/",
+      "value": "Score\\s+(\\d+\\.\\d+)",
+      "rank": "Rank\\s+(\\d+)",
+      "label": "INSEAD — مؤشر تنافسية المواهب العالمي"
+    }
+  ]
 }
