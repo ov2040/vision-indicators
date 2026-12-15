@@ -7,7 +7,7 @@
 
 الإشعار بعد النشر: python tools/auto_publish.py --notify /tmp/auto.json
 """
-import csv, datetime, io, json, os, re, sys, urllib.error, urllib.request
+import csv, datetime, io, json, os, re, sys, urllib.error, urllib.parse, urllib.request
 
 YEAR = re.compile(r'(?<!\d)20\d\d(?!\d)')
 LABEL_AUTO = 'نُشر تلقائياً'
@@ -22,7 +22,7 @@ def jump_limit(series):
     return max(1.5 * max(steps), 0.02 * abs(series[ys[-1]]))
 
 
-def split(props, have, series, today):
+def split(props, have, series, today, page=False):
     """يقسم المقترحات إلى (تلقائي، باعتماد). كل مقترح محجوز يحمل سببه في hold."""
     app = {y: float(r[2]) for y, r in have.items() if r[2] is not None}
     if not app: return [], props
@@ -41,6 +41,7 @@ def split(props, have, series, today):
         if p.get('old') is not None or p['year'] <= last:
             held.append(p); continue
         why = blocked
+        if not why and page: why = 'قيمة مقروءة من صفحة الجهة، لا من ملف بيانات'
         if not why and p['year'] > today.year + 1: why = 'السنة غير منطقية'
         if not why and p.get('r') is not None and not 1 <= p['r'] <= 250: why = 'الترتيب غير منطقي'
         if not why and abs(p['v'] - prev) > lim * max(1, p['year'] - prev_y):
@@ -163,11 +164,18 @@ def edition_series(m, data, get=download):
     """إصدار سنوي في ملف إكسل. يتعلّم موضع القيمة والترتيب من الإصدار المعروف (المطابق لقراءة التطبيق)،
     ثم يقرأ الموضع نفسه من الإصدار الجديد. لا تُعاد قيمة إلا إن كان الموضع غير ملتبس."""
     y0, row = data.last(m['code'])
-    y1 = y0 + int(m.get('step', 1)); url = m['url'].format(y=y1)
-    raw = get(url); m.pop('rank_note', None)
+    m.pop('rank_note', None)
+    for gap in m.get('gaps') or [int(m.get('step', 1))]:
+        y1 = y0 + gap; url = m['url'].format(y=y1)
+        if m.get('link'):                       # رابط الملف يتغير: يُقرأ من صفحة تنزيلات الإصدار
+            page = get(url); hit = re.search(m['link'], (page or b'').decode('utf-8', 'replace'))
+            if not hit: raw = None; continue
+            url = urllib.parse.urljoin(url, hit.group(1))
+        raw = get(url)
+        if raw is not None and raw[:2] == b'PK': break
     if raw is None or raw[:2] != b'PK': print(f"    لم يصدر بعد: {url}"); return {}, url
     c1, dec = oman_cells(raw, y1), int(m.get('dec', 1))
-    raw0 = get(m['url'].format(y=y0))
+    raw0 = get(m.get('prev_file') or m['url'].format(y=y0)) if not m.get('link') or m.get('prev_file') else None
     if raw0 is not None and raw0[:2] == b'PK':
         c0 = oman_cells(raw0, y0); to = lambda k: k
     else:                                       # الإصدار السابق غير متاح: المعايرة من عمود السنة السابقة داخل الملف الجديد
@@ -212,15 +220,47 @@ def undp_series(m, data, get=download):
 def selftest(cfg, data, get=download):
     """تجربة على ملفات حقيقية (في التشغيل التجريبي فقط): يستخرج آخر قراءة معروفة كأنها إصدار جديد، ويقارنها بالتطبيق."""
     for m in cfg.get('edition_file') or []:
-        have = data.read.get(m['code'], {}); y1, row = data.last(m['code']); y0 = y1 - int(m.get('step', 1))
-        if y0 not in have: continue
+        have = data.read.get(m['code'], {}); y1, row = data.last(m['code'])
+        y0 = y1 - int(m.get('step', 1))
+        if y0 not in have or m.get('no_test'): continue
         class Past:
             last = staticmethod(lambda code: (y0, have[y0]))
         try:
-            v, r = edition_series(m, Past, get)[0][y1]
+            v, r = edition_series({**m, 'gaps': [y1 - y0]}, Past, get)[0][y1]
             same = abs(v - row[2]) < 0.06 and (r is None or row[3] is None or r == int(row[3]))
             print(f"  اختبار {m['code']} {y1}: من الملف {v} (الترتيب {r}) — في التطبيق {row[2]} ({row[3]}) → {'مطابق' if same else 'غير مطابق'}")
         except Exception as e: print(f"  اختبار {m['code']} {y1}: لم ينجح ({type(e).__name__}: {e})")
+
+
+def unctad_series(m, data, get=download):
+    """الأونكتاد: ملف التنزيل المجمّع (7z) لجدول مؤشرات التركز؛ صادرات عُمان."""
+    import tempfile, py7zr
+    raw = get(m['url'])
+    if raw is None or raw[:2] != b'7z': raise RuntimeError('ملف التنزيل المجمّع غير متاح')
+    with tempfile.TemporaryDirectory() as d:
+        with py7zr.SevenZipFile(io.BytesIO(raw)) as z: z.extractall(d)
+        f = next(os.path.join(r, n) for r, _, ns in os.walk(d) for n in ns if n.lower().endswith('.csv'))
+        rows = list(csv.DictReader(open(f, encoding='utf-8-sig', errors='replace')))
+    col = lambda *w: next(k for k in rows[0] if all(x in k.lower() for x in w))
+    y, e, fl = col('year'), col('economy', 'label'), col('flow', 'label')
+    v = next(k for k in rows[0] if 'concentration' in k.lower() and not re.search('footnote|missing', k.lower()))
+    first = min(data.read[m['code']])
+    s = {int(r[y]): (round(float(r[v]), 3), None) for r in rows
+         if r[e].strip() == 'Oman' and r[fl].strip().lower().startswith('export') and num(r[v]) is not None and int(r[y]) >= first}
+    if not s: raise RuntimeError(f'صف عُمان غير موجود؛ الأعمدة {list(rows[0])[:12]}')
+    return s, m['url']
+
+
+def page_series(m, data, get=download):
+    """قيمة عُمان من صفحتها في موقع الجهة. القيم لا تُنشر إلا باعتماد المسؤول."""
+    raw = get(m['url'])
+    if raw is None: raise RuntimeError('الصفحة غير متاحة')
+    html = raw.decode('utf-8', 'replace')
+    text = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', re.sub(r'(?s)<(script|style).*?</\1>', ' ', html)))
+    got = {k: re.search(m[k], html if k == 'year' else text) for k in ('year', 'value', 'rank')}
+    miss = [k for k, x in got.items() if not x]
+    if miss: raise RuntimeError(f'تغيّر شكل الصفحة (لم يُقرأ: {miss})')
+    return {int(got['year'].group(1)): (float(got['value'].group(1)), int(got['rank'].group(1)))}, m['url']
 
 
 # ---------------------------------------------------------------- الإشعار

@@ -157,11 +157,13 @@ def oec_series(m):
 
 
 FETCH = {'worldbank': wb_series, 'who': who_series, 'oec': oec_series}
-FILE_FETCH = {'edition_file': ap_.edition_series, 'undp': ap_.undp_series}   # ملفات الجهات: تحتاج بيانات التطبيق للمعايرة
+FILE_FETCH = {'edition_file': ap_.edition_series, 'undp': ap_.undp_series,
+              'unctad': ap_.unctad_series, 'page_series': ap_.page_series}   # ملفات الجهات: تحتاج بيانات التطبيق للمعايرة
 KINDS = (*FETCH, *FILE_FETCH)
 API_NAME = {'worldbank': 'واجهة بيانات البنك الدولي', 'who': 'واجهة بيانات منظمة الصحة العالمية (GHO)',
             'oec': 'واجهة بيانات مرصد التعقيد الاقتصادي (OEC)',
-            'edition_file': 'ملف البيانات الرسمي', 'undp': 'ملف السلسلة الزمنية'}
+            'edition_file': 'ملف البيانات الرسمي', 'undp': 'ملف السلسلة الزمنية',
+            'unctad': 'ملف التنزيل المجمّع', 'page_series': 'صفحة عُمان في موقع الجهة'}
 
 
 def api_requests(cfg, data, state, fetch=None, today=None, published=None):
@@ -175,7 +177,7 @@ def api_requests(cfg, data, state, fetch=None, today=None, published=None):
                 series, url = fetch(m) if fetch else FETCH[kind](m) if kind in FETCH else FILE_FETCH[kind](m, data)
             except Exception as e:
                 print(f'  {kind} {code}: تعذر الجلب ({e})'); continue
-            print(f'  {kind} {code}: {len(series)} سنة' + (f' (آخرها {max(series)})' if series else ''))
+            print(f'  {kind} {code}: {len(series)} سنة' + (f' {series}' if kind in ('unctad', 'page_series') else '') + (f' (آخرها {max(series)})' if series else ''))
             if not series: continue
             have = data.read.get(code, {})
             props = []
@@ -192,10 +194,10 @@ def api_requests(cfg, data, state, fetch=None, today=None, published=None):
                     # القيمة مطابقة لما عند الجهة، لكن مصدرها المسجل لم يوثَّق بعد: الاعتماد يكتب مصدر الجهة ورابطها
                     props.append({'year': y, 'v': v, 'r': r, 'old': old[2], 'old_r': old[3], 'doc': True})
             # قراءات في التطبيق لا تظهر لدى الجهة إطلاقاً (تُذكر في الطلب للمراجعة، ولا تُحذف آلياً)
-            missing = [] if kind == 'edition_file' else sorted(y for y, rr in have.items() if rr[2] is not None and y not in series)
+            missing = [] if kind in ('edition_file', 'page_series') else sorted(y for y, rr in have.items() if rr[2] is not None and y not in series)
             src = f"{m['label']} — {API_NAME[kind]}" + (f" ({m.get('indicator') or m.get('cube')})" if m.get('indicator') or m.get('cube') else '') + m.get('rank_note', '')
             if (cfg.get('auto_publish') or {}).get('enabled'):
-                auto, props = ap_.split(props, have, series, today)
+                auto, props = ap_.split(props, have, series, today, page=kind == 'page_series')
                 if auto: published += ap_.publish(data.ds, code, auto, src, url.replace('format=json&', ''), today, int(m.get('step', 1)))
             if not props: continue
             key = f"{'wb' if kind == 'worldbank' else kind}:{code}:" + ','.join(f"{p['year']}={p['v']}" + (f"#{p['r']}" if p['r'] else '') for p in props)
