@@ -46,7 +46,7 @@
         pct, dir: String(i.dir || "").includes("الانخفاض") ? "down" : "up",
         base: sc(i.base), t30n: i.t30hi != null ? null : sc(i.t30), range: i.t30hi != null && i.t30 != null ? [sc(i.t30), sc(i.t30hi)] : null,
         t30r: i.t30rank, t40: sc(i.t40), t30text: i.t30text, owner: i.owner, freq: i.freq,
-        method: i.calc === "CAGR" ? "CAGR" : "Linear", agg: E.AGG_BY_LABEL[i.agg] || null, cap: E.CAP_BY_LABEL[i.cap] || "auto",
+        method: ["CAGR", "PeriodAvg"].includes(i.calc) ? i.calc : "Linear", agg: E.AGG_BY_LABEL[i.agg] || null, cap: E.CAP_BY_LABEL[i.cap] || "auto",
         approval: i.approval || "", notes: (nt[i.code] || []).sort((a, b) => a.y - b.y),
         series: Object.values(S).sort((a, b) => a.y - b.y), parent: i.parent || null, grade: i.grade || null, subject: i.subject || null,
         rel: { last: i.rel_last || null, next: i.rel_next || null, due: i.rel_due || null },
@@ -244,7 +244,7 @@
     }
 
     /* التذييل */
-    T("نسبة التقدم = المعدل السنوي الفعلي ÷ المطلوب لبلوغ مستهدف 2030 · على المسار فوق 90% · يحتاج تحسيناً 50–90% · متأخر دون 50% · يتراجع: عكس الاتجاه",
+    T("نسبة التقدم = المعدل السنوي الفعلي ÷ المطلوب لبلوغ مستهدف 2030 · على المسار فوق 90% · يحتاج تحسيناً 50–90% · متأخر دون 50% · يتراجع: عكس الاتجاه · مؤشرات متوسط الفترة: المتوسط ÷ مستهدف الفترة",
       { x: X0 + 3.2, y: 7.1, w: CW - 3.2, h: 0.3, fontSize: 9, color: PAL.muted, valign: "middle" });
     T("ov2040.github.io/vision-indicators", { x: X0, y: 7.1, w: 3.1, h: 0.3, fontSize: 9, color: PAL.teal, align: "left", rtlMode: false, valign: "middle", hyperlink: { url: "https://ov2040.github.io/vision-indicators/" } });
     s.addNotes(list.map(x => `${x.name} | ${x.axis} | ${curTxt(x)} | ${targetTxt(x)} | ${rTxt(x)} | ${CAT_AR[x.cat]}`).join("\n"));
