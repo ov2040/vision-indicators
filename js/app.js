@@ -74,7 +74,7 @@ function buildModel(ds){
       id:i.code, set: i.set === "محدث" ? "updated" : "original", axis:i.axis, priority:PRI_ALIAS[i.priority] || i.priority, priorityRaw:i.priority, name:i.name, unit:i.unit,
       pct, intl: i.type === "دولي", dir: String(i.dir||"").includes("الانخفاض") ? "down" : "up",
       base: sc(i.base), t30n: i.t30hi != null ? null : sc(i.t30), range: i.t30hi != null && i.t30 != null ? [sc(i.t30), sc(i.t30hi)] : null,
-      t30r: i.t30rank, t40: sc(i.t40), t30text: i.t30text, owner:i.owner, issuer:i.issuer, src:i.src, freq:i.freq, methodText:i.method,
+      t30r: i.t30rank, t40: sc(i.t40), t30text: i.t30text, t30DirectionException: i.t30_direction_exception || null, owner:i.owner, issuer:i.issuer, src:i.src, freq:i.freq, methodText:i.method,
       method: ["CAGR","PeriodAvg"].includes(i.calc) ? i.calc : "Linear", agg: E.AGG_BY_LABEL[i.agg] || null, aggLabel: i.agg || null,
       cap: E.CAP_BY_LABEL[i.cap] || "auto", approval: i.approval || "قيد المراجعة",
       challenges:i.challenges, explain:i.explain, initiatives:i.initiatives, factors:i.factors, supporting:i.supporting, risk:i.risk,
@@ -676,7 +676,7 @@ function exportResults(){
 
 /* ================= excel: export template ================= */
 const IND_COLS = [["code","الرمز"],["set","المجموعة"],["axis","المحور"],["priority","الأولوية"],["name","اسم المؤشر"],["type","نوع المؤشر"],["unit","الوحدة"],["dir","اتجاه الأفضلية"],["base","خط الأساس"],["t30","مستهدف 2030"],["t30hi","مستهدف 2030 - الحد الأعلى"],["t30rank","مستهدف 2030 (ترتيب)"],["t40","مستهدف 2040"],["t30text","نص المستهدف في البطاقة"],["owner","مالك المؤشر"],["issuer","جهة الإصدار"],["src","مصدر البيانات"],["freq","الدورية"],["method","طريقة الاحتساب"],["active","فعّال"],["dup","مقابله في مؤشرات الرؤية"],["parent","المؤشر الرئيسي"],["rel_last","آخر إصدار من الجهة"],["rel_date","تاريخ آخر إصدار (سنة-شهر-يوم)"],["rel_next","الإصدار القادم"],["rel_due","موعد الإصدار القادم (سنة-شهر)"],["rel_note","ملاحظة الإصدار"],["rel_src","رابط الجهة المصدرة"],["grade","المكوّن"],["subject","البند"],["stage","مرحلة المؤشر (قيد التطوير / قيد التحقق)"],["stage_note","سبب المرحلة"],["ncsi_step","مرحلة البيان لدى المركز (1 توافق المنهجية … 5 بيان صادر)"],["ncsi_year","سنة البيان"],["ncsi_note","إفادة المركز"],["ncsi_asof","تاريخ إفادة المركز (سنة-شهر-يوم)"],
-  ["calc","طريقة حساب التقدم"],["agg","نوع التجميع"],["cap","سقف أهلية التحليل"],["approval","حالة الاعتماد المنهجي"],["challenges","التحديات"],["explain","ملاحظات تفسيرية"],["initiatives","المبادرات المرتبطة"],["factors","العوامل المؤثرة (البطاقة)"],["supporting","المؤشرات المساندة (البطاقة)"],["risk","تقدير عدم التحقق (البطاقة)"]];
+  ["calc","طريقة حساب التقدم"],["agg","نوع التجميع"],["cap","سقف أهلية التحليل"],["approval","حالة الاعتماد المنهجي"],["challenges","التحديات"],["explain","ملاحظات تفسيرية"],["initiatives","المبادرات المرتبطة"],["factors","العوامل المؤثرة (البطاقة)"],["supporting","المؤشرات المساندة (البطاقة)"],["risk","تقدير عدم التحقق (البطاقة)"],["t30_direction_exception","استثناء موثق لاتجاه مستهدف 2030 (الأساس|المستهدف|الاتجاه)"]];
 const NUM_KEYS = new Set(["base","t30","t30hi","t30rank","t40","ncsi_step","ncsi_year"]);
 const RD_COLS = ["الرمز","اسم المؤشر (للعرض فقط)","السنة","القيمة","الترتيب","المصدر","نوع القراءة","انقطاع السلسلة (تغيير التعريف)","موثوقية المصدر","ملاحظة"];
 const LISTS = { calc:["Linear","CAGR","PeriodAvg"], agg:Object.values(E.AGG), cap:Object.values(E.CAPS), approval:["قيد المراجعة","معتمد","مرفوض"], kind:["فعلية","تقديرية","أولية"], rel:["عالية","متوسطة","منخفضة","غير مقيّمة"] };

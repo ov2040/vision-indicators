@@ -185,13 +185,22 @@
 
   /* تعارضات تجعل التصنيف مضللاً: اتجاه الأفضلية يعاكس المستهدف، أو المستهدف بمقياس مختلف عن القراءات.
    * الاستثناء: المستهدف السقفي («لا يتجاوز») أو الأرضي («لا يقل») حيث يقع المستهدف عمداً في الجهة الأخرى. */
+  // الاستثناء الموثق مرتبط حصراً بعام 2030 وبالقيم واتجاه الأفضلية التي تمت مراجعتها.
+  // لا يُعطل فحص اختلاف المقياس، ويُلغى تلقائياً إذا تغير الأساس أو المستهدف أو الاتجاه.
+  function documentedDirectionException(ind, target) {
+    if (!target || target.y !== 2030 || target.kind !== "value" || !ind.t30DirectionException || !isNum(ind.base)) return false;
+    const fields = String(ind.t30DirectionException).split("|");
+    if (fields.length !== 3 || !fields[0].trim() || !fields[1].trim()) return false;
+    const k = ind.unit === "%" ? 100 : 1, base = Number(fields[0]), goal = Number(fields[1]);
+    return isNum(base) && isNum(goal) && Math.abs(ind.base * k - base) < 1e-8 && Math.abs(target.v * k - goal) < 1e-8 && fields[2] === ind.dir;
+  }
   function targetConflict(ind, sel, T, F, L) {
     if (sel.field === "r") return null;
     const fmt = v => String(+(+v).toPrecision(4));
     const txt = String(ind.t30text || "");
     const bound = /لا\s*يتجاوز|لا\s*يزيد|حد\s*أقصى|سقف|لا\s*يقل|حد\s*أدنى/.test(txt);
     const ref = isNum(ind.base) ? ind.base : F.val, refLbl = isNum(ind.base) ? "خط الأساس" : `أول قراءة (${F.y})`;
-    if (!bound && ref !== T) {
+    if (!bound && !documentedDirectionException(ind, sel.target) && ref !== T) {
       const wantsUp = T > ref;
       if (wantsUp && ind.dir === "down") return `المستهدف (${fmt(T)}) أعلى من ${refLbl} (${fmt(ref)}) بينما اتجاه الأفضلية «الانخفاض أفضل»: تعارض في بيانات المؤشر`;
       if (!wantsUp && ind.dir !== "down") return `المستهدف (${fmt(T)}) أقل من ${refLbl} (${fmt(ref)}) بينما اتجاه الأفضلية «الارتفاع أفضل»: تعارض في بيانات المؤشر`;
@@ -272,7 +281,10 @@
     const t = targetFor(ind, 2030);
     if (t && t.kind === "value" && isNum(ind.base) && ind.base !== t.v) {
       const wantUp = t.v > ind.base;
-      if ((ind.dir === "down") === wantUp) add("direction", "bad", `اتجاه الأفضلية (${ind.dir === "down" ? "الانخفاض أفضل" : "الارتفاع أفضل"}) يعاكس اتجاه المستهدف من خط الأساس`);
+      if ((ind.dir === "down") === wantUp) {
+        if (documentedDirectionException(ind, t)) add("direction_exception", "info", "استثناء منهجي موثق: المستهدف أقل من خط الأساس وفق منهجية وضع المستهدفات، دون تغيير اتجاه الأفضلية.");
+        else add("direction", "bad", `اتجاه الأفضلية (${ind.dir === "down" ? "الانخفاض أفضل" : "الارتفاع أفضل"}) يعاكس اتجاه المستهدف من خط الأساس`);
+      }
     }
     if (!ind.agg) add("agg", "info", "نوع التجميع غير محدد؛ لا يصلح المؤشر للتجميع حتى يُحدَّد");
     return issues;
@@ -310,7 +322,7 @@
       chk(1, "قراءتان فعليتان قابلتان للمقارنة", p.used.length >= 2 || !!p.period, `${p.used.length} قراءة مستخدمة`),
       chk(1, "طريقة الحساب صالحة", p.status !== "method_invalid", p.status === "method_invalid" ? p.reason : p.method),
     ].every(Boolean);
-    chk(1, "اتساق المستهدف مع اتجاه الأفضلية ومقياس القراءات", p.status !== "review", p.status === "review" ? p.reason : "متسق");
+    chk(1, "اتساق المستهدف مع اتجاه الأفضلية ومقياس القراءات", p.status !== "review", p.status === "review" ? p.reason : documentedDirectionException(ind, p.target) ? "استثناء منهجي موثق" : "متسق");
     if (!l1 || p.status === "insufficient" || p.status === "no_target" || p.status === "review") return finish(out, 0, ind);
     out.level = 1;
 
