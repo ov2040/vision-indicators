@@ -4,7 +4,7 @@ name: بناء ملف الإكسل
 on:
   push:
     branches: [main]
-    paths: ["data/dataset.json", "tools/build_excel.py", "excel/template.xlsx"]
+    paths: ["data/dataset.json", "tools/build_excel.py", "tools/offline_excel.py", "excel/template.xlsx"]
   workflow_dispatch:
 permissions:
   contents: write
