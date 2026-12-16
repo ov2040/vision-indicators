@@ -7,7 +7,11 @@ self.onmessage = e => {
     const wb = XLSX.read(new Uint8Array(e.data), { type: "array", cellFormula: false, cellHTML: false, bookVBA: false });
     const sheets = {};
     for (const name of wb.SheetNames) {
-      const objs = XLSX.utils.sheet_to_json(wb.Sheets[name], { defval: null, raw: true });
+      const offline = wb.SheetNames.includes("تحديث البيانات") && wb.SheetNames.includes("أساس المزامنة");
+      if (offline && !["تحديث البيانات","أساس المزامنة"].includes(name)) continue;
+      const opts = { defval: null, raw: true };
+      if (name === "تحديث البيانات") opts.range = 4;
+      const objs = XLSX.utils.sheet_to_json(wb.Sheets[name], opts);
       const h = [];
       objs.forEach(o => Object.keys(o).forEach(k => { if (!h.includes(k)) h.push(k); }));
       const ok = v => v === null || ["string", "number", "boolean"].includes(typeof v) ? v : (v instanceof Date ? v.toISOString() : String(v));

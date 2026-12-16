@@ -4,7 +4,7 @@
 الاستخدام: python tools/build_excel.py --dataset data/dataset.json --template excel/template.xlsx
           --changelog excel/changelog.json [--prev old_dataset.json --date 2026-11-22 --by NAME] --out excel/vision2040-indicators.xlsx
 """
-import sys, os, copy, difflib, collections, argparse, json, re, zipfile, datetime
+import sys, os, copy, difflib, collections, argparse, json, re, zipfile, datetime, calendar
 import openpyxl
 from openpyxl.formula.translate import Translator
 from openpyxl.worksheet.datavalidation import DataValidation
@@ -461,7 +461,7 @@ for rr in range(33, 154): D[f'AF{rr}'].value = None
 V['E8'] = ('="الحالة: "&IF(مساعد_الرسم!$B$4="","",INDEX(\'سجل المؤشرات\'!$AL$5:$AL$204,مساعد_الرسم!$B$4))'
            '&" · عدم التحقق: "&IF(مساعد_الرسم!$B$4="","",INDEX(\'سجل المؤشرات\'!$AX$5:$AX$204,مساعد_الرسم!$B$4))')
 V['B39'] = 'مرحلة المؤشر ونقاط المراجعة'
-V['B43'] = 'مصدر القراءات'
+V['B43'] = 'مصدر القراءات المنشورة (المصدر المحلي في تحديث البيانات)'
 V['B44'] = ('=IF(مساعد_الرسم!$B$4="","",IFERROR(IF(INDEX(\'بيانات المصدر\'!$AR$5:$AR$704,MATCH(INDEX(\'سجل المؤشرات\'!$A$5:$A$204,مساعد_الرسم!$B$4)&"|فعلي",\'بيانات المصدر\'!$C$5:$C$704,0))="","—",'
             'INDEX(\'بيانات المصدر\'!$AR$5:$AR$704,MATCH(INDEX(\'سجل المؤشرات\'!$A$5:$A$204,مساعد_الرسم!$B$4)&"|فعلي",\'بيانات المصدر\'!$C$5:$C$704,0))),"—"))')
 
@@ -528,6 +528,86 @@ for item in GUIDE:
         G.cell(r_, 2, a or None)._style = copy.copy(st_lab); G.cell(r_, 3, b)._style = copy.copy(st_txt)
     r_ += 1
 
+# ---------- 14. استمرارية العمل دون اتصال ----------
+from offline_excel import add_offline, INPUT, START, END
+last_data_day = max([str(DS.get('meta', {}).get('built') or '')[:10]]+[str(e.get('date') or '')[:10] for e in CHANGELOG])
+inp, base = add_offline(wb, DS, rows, ws, A.dataset, last_data_day, PW)
+# التمييز بين تاريخ البيانات، وتوليد الملف، والتحديثات المحلية غير المنشورة.
+build_day = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=4))).strftime('%Y-%m-%d %H:%M')
+D['A3'] = ('آخر تحديث للبيانات المنشورة: ' + last_data_day + ' | إصدار الملف (مسقط): ' + build_day
+           + ' | تغييرات محلية: ليست منشورة')
+D['A3'].alignment = Alignment(horizontal='right', wrap_text=True, vertical='center')
+D.row_dimensions[3].height = 30
+# تنبيه ظاهر قرب الفلاتر، لا يُغيّر تاريخ آخر نشر عند الإدخال المحلي.
+D['AA10'] = f"""="محلي غير منشور: "&COUNTIF('{INPUT}'!$K${START}:$K${END},"جاهز محلياً")&" | للمراجعة: "&COUNTIF('{INPUT}'!$K${START}:$K${END},"راجع الإدخال")"""
+V['B9'] = ("""=IF(مساعد_الرسم!$B$4="","",IF(INDEX('سجل المؤشرات'!$BF$5:$BF$204,مساعد_الرسم!$B$4)="","آخر تحديث منشور: —","آخر تحديث منشور: "&TEXT(INDEX('سجل المؤشرات'!$BF$5:$BF$204,مساعد_الرسم!$B$4),"yyyy-mm-dd"))"""
+           + f"""&" | تغييرات محلية: "&COUNTIFS('{INPUT}'!$A${START}:$A${END},مساعد_الرسم!$B$3,'{INPUT}'!$K${START}:$K${END},"جاهز محلياً"))""")
+ws['A2'] = 'مصدر حسابي محمي — تُدمج التغييرات المحلية الصالحة من ورقة تحديث البيانات مع النسخة المنشورة. لا تعدّل هذه الورقة.'
+S['A2'] = 'سلاسل زمنية محسوبة تلقائياً من بيانات المصدر؛ للتحديث المحلي استخدم ورقة تحديث البيانات.'
+# قائمة استثناءات حية: لا نعتبر عدم اعتماد المنهجية أو المستهدف قراءة مفقودة،
+# ولا نعد المؤشر الرئيسي متعدد المكونات أو المؤشر الملغى ناقصاً.
+F.title = 'متابعة جاهزية البيانات'
+F['A1'] = 'متابعة جاهزية البيانات'
+F['A2'] = 'تُعرض الحالات المفتوحة فقط. أعد تطبيق فلتر «عدد الحالات» بعد إدخال قراءة. تُحدّث المواعيد من تقويم الإصدار عند وجودها؛ لا يعد التأخر التقديري نقصاً مؤكداً.'
+F['A4']='عدد السجلات'; F['B4']='بلا قراءة'; F['C4']='بلا مستهدف'; F['D4']='موعد للمراجعة'; F['E4']='قيد التطوير/التحقق'; F['F4']='تم التحديث'; F['G4']='حالات مفتوحة'; F['I4']=''; F['I5']=None
+F['H7']='مستهدف 2030'; F['I7']='مرحلة المؤشر'; F['J7']='الإجراء المطلوب'; F['K7']='عدد الحالات'
+for k,i in enumerate(rows):
+    rr=8+k; code=i['code']; rreg=5+k
+    is_summary=bool(kids.get(code)); inactive=i.get('active')=='لا'
+    stage=i.get('stage') or ''
+    has_target=any(i.get(a) is not None for a in ('t30','t30rank','t30hi'))
+    F.cell(rr,9,stage or ''); F.cell(rr,8, (i.get('t30text') or (i.get('t30') if i.get('t30') is not None else i.get('t30rank'))) if has_target else None)
+    due=None
+    try:
+        y,m=map(int,str(i.get('rel_due') or '').split('-'));due=datetime.date(y,m,calendar.monthrange(y,m)[1])
+    except (TypeError, ValueError): pass
+    overdue=f'TODAY()>DATE({due.year},{due.month},{due.day})' if due else 'FALSE'
+    if is_summary or inactive:
+        F.cell(rr,10,'');F.cell(rr,11,0); F.row_dimensions[rr].hidden=True; continue
+    # A stage already documents the methodological issue; no duplicate missing-target flags.
+    late=f'AND({overdue},OR(G{rr}="",G{rr}<{due.year if due else 0}))'
+    no_read=f'AND(F{rr}=0,I{rr}="")'; no_target=f'AND(I{rr}="",H{rr}="")'
+    F.cell(rr,10,f'=IF(I{rr}<>"",I{rr}&"؛ ","")&IF({no_read},"استكمال القراءة؛ ","")&IF({no_target},"اعتماد المستهدف؛ ","")&IF({late},"مراجعة موعد الإصدار؛ ","")')
+    F.cell(rr,11,f'=IF(I{rr}<>"",1,0)+IF({no_read},1,0)+IF({no_target},1,0)+IF({late},1,0)')
+    initial = bool(stage or (not RD[code] and not stage) or (not has_target and not stage) or (due and datetime.date.today()>due and max((a[1] for a in RD[code]),default=0)<due.year))
+    F.row_dimensions[rr].hidden=not initial
+last_f=7+len(rows)
+F.auto_filter.ref=f'A7:Q{last_f}'
+from openpyxl.worksheet.filters import FilterColumn, CustomFilters, CustomFilter
+F.auto_filter.filterColumn=[]
+F.auto_filter.filterColumn.append(FilterColumn(colId=10,customFilters=CustomFilters(customFilter=[CustomFilter(operator='greaterThan',val='0')])))
+F['B5']=f'=COUNTIFS(A8:A{last_f},"<>",F8:F{last_f},0,I8:I{last_f},"",K8:K{last_f},">0")'
+F['C5']=f'=COUNTIFS(A8:A{last_f},"<>",H8:H{last_f},"",I8:I{last_f},"",K8:K{last_f},">0")'
+F['D5']=f'=COUNTIF(J8:J{last_f},"*مراجعة موعد الإصدار*")'
+F['E5']=f'=COUNTIF(I8:I{last_f},"قيد*")'
+F['F5']=f'=COUNTIF(P8:P{last_f},"تم التحديث")'
+F['G5']=f'=COUNTIF(K8:K{last_f},">0")'
+F['G5'].number_format='0'
+# استكمال النص المدمج في المصنف
+for row in G.iter_rows():
+    for c in row:
+        if isinstance(c.value,str):
+            c.value=c.value.replace('متابعة البيانات الناقصة','متابعة جاهزية البيانات')
+            if 'الملف لا يُحدَّث يدوياً' in c.value:
+                c.value='للتحديث المحلي أدخل قراءة في ورقة تحديث البيانات ثم احفظ الملف. عند عودة الاتصال ارفعه إلى إدارة البيانات، افحص التغييرات وصدّر طلب المزامنة. النشر يتطلب صلاحية GitHub؛ لا ترفع نسخة كاملة فوق البيانات الحالية.'
+            elif 'كل الأوراق محمية وهيكل المصنف مقفل' in c.value:
+                c.value='الأوراق والمعادلات محمية. المتاح: فلاتر اللوحة، اختيار المؤشر، خانات الإدخال الصفراء في تحديث البيانات وخانات المتابعة M–Q.'
+            elif 'من بيانات التطبيق (dataset.json)' in c.value or 'المصدر الوحيد' in c.value:
+                c.value=c.value.replace('الملف يُبنى منها تلقائياً بعد كل تحديث، فلا يختلف عن التطبيق ولا عن الدوريات.','التحديث المحلي غير المنشور يظهر في Excel فقط حتى اعتماده ومزامنته.')
+            elif 'المؤشرات التي تنقصها قراءات أو تحتاج متابعة' in c.value:
+                c.value='الحالات المفتوحة فقط: منهجية قيد التطوير، قراءة أو مستهدف يحتاج استكمالاً، أو موعد إصدار للمراجعة.'
+            elif 'تُبنى من التطبيق ولا تُعدَّل هنا' in c.value:
+                c.value=c.value.replace('تُبنى من التطبيق ولا تُعدَّل هنا','محميّة ومتصلة بورقة تحديث البيانات')
+            elif 'آخر تحديث للملف أعلى' in c.value:
+                c.value=c.value.replace('آخر تحديث للملف أعلى','تاريخ تحديث البيانات وتاريخ إصدار الملف أعلى')
+            elif 'حدّث القيم' in c.value:
+                c.value='تتحدث من بيانات المصدر تلقائياً؛ أدخل التغيير في ورقة تحديث البيانات.'
+G.append(['','تحديث البيانات','أضف سطراً لكل رمز وسنة؛ النسبة كرقم (3.1 = 3.1%). الصفر قيمة صحيحة، والخلية الفارغة تعني إبقاء القراءة السابقة.'])
+G.append(['','المزامنة','الملف يحمل نسخة أساس المزامنة؛ إذا تغيّرت القراءة على الخادم أثناء الانقطاع يتوقف الاعتماد. لا تُحذف قراءة أو مؤشر من هذا المسار.'])
+# ترتيب الأوراق التشغيلية؛ الفنيّة مخفية ولا تُحذف.
+visible=['لوحة القيادة','عرض المؤشر','سجل المؤشرات',INPUT,'متابعة جاهزية البيانات','سجل التحديثات','دليل الاستخدام']
+wb._sheets=[wb[x] for x in visible]+[sh for sh in wb.worksheets if sh.title not in visible]
+wb.calculation.calcMode='auto'
 wb.calculation.fullCalcOnLoad = True
 wb.active = 0
 wb.save(OUT)

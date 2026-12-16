@@ -790,7 +790,10 @@ function parseWorkbook(wb){
     if (!c && !t) return; if (!codes.has(c)){ Er.push(`الملاحظات التفسيرية سطر ${i+2}: الرمز «${c}» غير موجود.`); return; }
     if (!s) W.push(`الملاحظات التفسيرية سطر ${i+2} (${c}): بلا مصدر.`);
     notes.push([c, y, String(t || ""), s == null ? null : String(s)]); });
-  return {E:Er, W, ds:{indicators:inds, readings:reads, path, notes}};
+  // Keep non-tabular fields from the current authoritative dataset, including
+  // institution revision history and metadata unknown to the template schema.
+  const original = new Map(ST.ds.indicators.map(i=>[i.code,i]));
+  return {E:Er, W, ds:{...ST.ds,indicators:inds.map(i=>({...original.get(i.code),...i})), readings:reads, path, notes}};
 }
 function diff(oldDs, newDs){
   const oi = Object.fromEntries(oldDs.indicators.map(i => [i.code, i])), ni = Object.fromEntries(newDs.indicators.map(i => [i.code, i]));
@@ -809,21 +812,23 @@ function diff(oldDs, newDs){
 function renderCheck(res, fileName){
   const box = $("#check");
   if (res.E.length){ box.innerHTML = `<div class="msg bad"><b>لم يُعتمد شيء.</b> وجدت ${res.E.length} خطأ في «${esc(fileName)}». صححها في الملف ثم ارفعه مرة أخرى.</div><ul class="list">${res.E.slice(0,200).map(e=>`<li>${esc(e)}</li>`).join("")}</ul>`; ST.pending = null; return; }
-  const d = diff(ST.ds, res.ds); ST.pending = {ds:res.ds, d, fileName};
+  const d = diff(ST.ds, res.ds); ST.pending = {ds:res.ds, d, fileName, patch:res.patch||null, offline:!!res.offline};
   const nm = c => { const i = res.ds.indicators.find(z => z.code === c) || ST.ds.indicators.find(z => z.code === c); return i ? i.name : ""; };
   const nothing = !d.added.length && !d.removed.length && !d.changed.length && !d.rNew.length && !d.rDel.length && !d.rChg.length && !d.touched.length;
-  const canPub = ST.db && ST.admin;
-  box.innerHTML = `<div class="msg ${res.W.length?"warn":"ok"}">الملف سليم${res.W.length?` مع ${res.W.length} تنبيه للمراجعة`:""}. عاين التغييرات قبل الاعتماد.</div>
+  const canPub = ST.db && ST.admin && !res.offline;
+  box.innerHTML = `${res.offline?'<div class="msg warn"><b>مزامنة Excel المستقل:</b> هذه تغييرات محددة فقط؛ لا تُحذف أو تُستبدل بيانات أخرى. الاعتماد النهائي عبر GitHub يتحقق من التعارض مرة أخرى.</div>':""}<div class="msg ${res.W.length?"warn":"ok"}">الملف سليم${res.W.length?` مع ${res.W.length} تنبيه للمراجعة`:""}. عاين التغييرات قبل الاعتماد.</div>
     <div class="sum"><div><b class="num">${d.rNew.length}</b>قراءة جديدة</div><div><b class="num">${d.rChg.length}</b>قراءة معدّلة</div><div><b class="num">${d.changed.length + d.added.length}</b>مؤشر معدّل أو جديد</div><div><b class="num" style="color:${d.removed.length||d.rDel.length?"var(--bad)":"inherit"}">${d.removed.length + d.rDel.length}</b>محذوف</div></div>
     ${d.rNew.length?`<details open><summary class="small">القراءات الجديدة</summary><ul class="list">${d.rNew.slice(0,150).map(k=>{const [c,y]=k.split("|");return `<li>${c} ${esc(nm(c))} · ${y}</li>`;}).join("")}</ul></details>`:""}
     ${d.rChg.length?`<details><summary class="small">القراءات المعدّلة</summary><ul class="list">${d.rChg.slice(0,150).map(k=>{const [c,y]=k.split("|");return `<li>${c} ${esc(nm(c))} · ${y}</li>`;}).join("")}</ul></details>`:""}
     ${d.added.length||d.changed.length?`<details><summary class="small">المؤشرات الجديدة أو المعدّلة</summary><ul class="list">${[...d.added.map(c=>`<li>جديد: ${c} ${esc(nm(c))}</li>`), ...d.changed.map(c=>`<li>معدّل: ${c} ${esc(nm(c))}</li>`)].join("")}</ul></details>`:""}
     ${d.removed.length||d.rDel.length?`<details open><summary class="small" style="color:var(--bad)">ما سيُحذف</summary><ul class="list">${[...d.removed.map(c=>`<li>مؤشر: ${c} ${esc(nm(c))}</li>`), ...d.rDel.slice(0,100).map(k=>`<li>قراءة: ${k.replace("|"," · ")}</li>`)].join("")}</ul></details>`:""}
     ${res.W.length?`<details><summary class="small">التنبيهات (${res.W.length})</summary><ul class="list">${res.W.slice(0,300).map(w=>`<li>${esc(w)}</li>`).join("")}</ul></details>`:""}
+    ${res.offline && res.changesView?.length?`<details open><summary class="small">القيمة القديمة والجديدة ومصدرها</summary><ul class="list">${res.changesView.map(z=>`<li>${esc(z.code)} · ${z.year} — قيمة: ${esc(String(z.before?.[2]??"—"))} ← ${esc(String(z.after[2]??"—"))}؛ ترتيب: ${esc(String(z.before?.[3]??"—"))} ← ${esc(String(z.after[3]??"—"))} · ${esc(z.after[4])}</li>`).join("")}</ul></details>`:""}
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
       ${canPub?`<button class="btn primary" id="publish" ${nothing?"disabled":""}>${nothing?"لا توجد تغييرات":"اعتماد ونشر التحديث للجميع"}</button>`:""}
       <button class="btn ${canPub?"":"primary"}" id="preview-apply">معاينة اللوحة بهذه البيانات</button>
-      <button class="btn" id="export-pending">تنزيل dataset.json من هذا الملف</button>
+      ${res.offline?`<button class="btn" id="export-offline" ${nothing?"disabled":""}>تنزيل طلب المزامنة (JSON)</button>
+      <button class="btn" id="copy-offline" ${nothing?"disabled":""}>نسخ طلب المزامنة</button><a class="btn" href="https://github.com/ov2040/vision-indicators/actions/workflows/sync-offline.yml" target="_blank" rel="noopener">اعتماد المزامنة في GitHub</a>`:`<button class="btn" id="export-pending" ${nothing?"disabled":""}>تنزيل dataset.json من هذا الملف</button>`}
       <button class="btn" id="cancel">إلغاء</button><span class="small muted" id="pubprog"></span></div>`;
 }
 
@@ -862,7 +867,7 @@ function renderAdmin(){
   $("#asub").hidden = false;
   $("#admin-title").textContent = IN_HOST && ST.admin ? "إدارة البيانات" : "أدوات البيانات";
   $("#local-note").hidden = IN_HOST && ST.admin;
-  $("#ds-state").textContent = ST.dsSource === "db" ? `المنشور: ${m.file ? "«" + m.file + "» · " : ""}${m.at ? new Date(m.at).toLocaleString("ar-OM") : ""}${m.by && ST.names[m.by] ? " · " + ST.names[m.by] : ""}` : ST.dsSource === "preview" ? "معاينة محلية لملف لم يُنشر" : ST.dsSource === "file" ? "البيانات من data/dataset.json" : "البيانات الأولية من بطاقات المؤشرات";
+  $("#ds-state").textContent = ST.dsSource === "db" ? `المنشور: ${m.file ? "«" + m.file + "» · " : ""}${m.at ? new Date(m.at).toLocaleString("ar-OM") : ""}${m.by && ST.names[m.by] ? " · " + ST.names[m.by] : ""}` : ST.dsSource === "preview" ? "معاينة محلية لملف لم يُنشر" : ST.dsSource === "file" ? "البيانات المنشورة · آخر تحديث: "+(m.built||"غير مسجل") : "البيانات الأولية من بطاقات المؤشرات";
   $("#dl-note").textContent = `${ST.ds.indicators.length} مؤشراً · ${ST.ds.readings.length} قراءة`;
   document.querySelectorAll("#asub button").forEach(b => b.setAttribute("aria-pressed", b.dataset.asub === ST.asub));
   document.querySelectorAll("[data-apanel]").forEach(p => p.hidden = p.dataset.apanel !== ST.asub);
@@ -1160,10 +1165,23 @@ $("#cmpclr").addEventListener("click", () => { ST.cmp.clear(); renderDash(); if 
 const fileIn = $("#file"), drop = $("#drop");
 async function handleFile(f){
   if (!f) return;
+  ST.pending = null;
   if (typeof Worker === "undefined"){ $("#check").innerHTML = `<div class="msg bad">المتصفح لا يدعم فحص الملفات بأمان. استخدم متصفحاً حديثاً.</div>`; return; }
   if (f.size > 15 * 1024 * 1024){ $("#check").innerHTML = `<div class="msg bad">حجم الملف أكبر من المسموح (15 ميغابايت).</div>`; fileIn.value = ""; return; }
   $("#check").innerHTML = `<div class="msg">جارٍ فحص «${esc(f.name)}»…</div>`;
-  try { renderCheck(parseWorkbook(await readWorkbook(await f.arrayBuffer())), f.name); }
+  try {
+    const wb=await readWorkbook(await f.arrayBuffer());
+    if(wb.SheetNames.includes(OVOffline.INPUT)||wb.SheetNames.includes(OVOffline.BASE)){
+      // Preview against the most recent available publication. The authorised
+      // action validates against the actual main branch again before writing.
+      const response=await fetch("data/dataset.json?offline-check="+Date.now(),{cache:"no-store"});
+      if(!response.ok)throw Error("latest dataset unavailable");
+      const latest=await response.json();
+      if(!Array.isArray(latest.indicators)||!Array.isArray(latest.readings))throw Error("invalid dataset");
+      ST.ds=latest;ST.dsSource="file";buildModel(latest);
+      renderCheck(OVOffline.parse(wb,latest),f.name);
+    } else renderCheck(parseWorkbook(wb),f.name);
+  }
   catch(e){ $("#check").innerHTML = `<div class="msg bad">تعذرت قراءة الملف. تأكد أنه ملف Excel بصيغة ‎.xlsx‎ وبنفس أوراق النموذج.</div>`; }
   fileIn.value = "";
 }
@@ -1224,7 +1242,7 @@ document.addEventListener("click", async e => {
       ST.cal.st = ST.cal.st === d.calgo ? "" : d.calgo;
     }
     renderCal(); return; }
-  const el = e.target.closest("[data-open],[data-set],[data-axis],[data-pri],[data-ev],[data-cat],[data-close],[data-sharecopy],[data-sharepdf],[data-shareimg],[data-setev],[data-view],[data-ty],[data-asub],[data-cmpmode],#reset,#publish,#cancel,#preview-apply,#export-pending");
+  const el = e.target.closest("[data-open],[data-set],[data-axis],[data-pri],[data-ev],[data-cat],[data-close],[data-sharecopy],[data-sharepdf],[data-shareimg],[data-setev],[data-view],[data-ty],[data-asub],[data-cmpmode],#reset,#publish,#cancel,#preview-apply,#export-pending,#export-offline,#copy-offline");
   if (!el) return; const d = el.dataset;
   if (d.open){ closeDrawer(); location.hash = "#i-" + d.open; return; }
   if (d.view){ ST.view = d.view; try { localStorage.setItem("ovd-view", ST.view); } catch(_){} renderDash(); return; }
@@ -1242,10 +1260,19 @@ document.addEventListener("click", async e => {
   if (d.shareimg){ exportCard(d.shareimg, "png"); return; }
   if (el.id === "reset"){ ST.axis = ST.pri = ST.ev = ST.cat = null; ST.q = ""; $("#q").value = ""; ["#f-type","#f-fresh","#f-elig"].forEach(s => $(s).value = ""); render(); go(); return; }
   if (el.id === "cancel"){ ST.pending = null; $("#check").innerHTML = ""; return; }
-  if (el.id === "preview-apply"){ if (!ST.pending) return; ST.ds = {...ST.pending.ds, meta:{file:ST.pending.fileName}}; ST.dsSource = "preview"; buildModel(ST.ds); render(); toast("تعرض اللوحة الآن بيانات الملف (معاينة غير منشورة)"); return; }
-  if (el.id === "export-pending"){ if (!ST.pending || !isAdmin()) return; saveFile("dataset.json", new Blob([JSON.stringify({...ST.pending.ds, meta:{file:ST.pending.fileName, exported:new Date().toISOString()}})], {type:"application/json"})); return; }
+  if (el.id === "preview-apply"){ if (!ST.pending) return; ST.ds = {...ST.pending.ds, meta:{...ST.pending.ds.meta,file:ST.pending.fileName}}; ST.dsSource = "preview"; buildModel(ST.ds); render(); toast("تعرض اللوحة الآن بيانات الملف (معاينة غير منشورة)"); return; }
+  if (el.id === "export-pending"){ if (!ST.pending || !isAdmin() || ST.pending.offline) return; saveFile("dataset.json", new Blob([JSON.stringify({...ST.pending.ds, meta:{...ST.pending.ds.meta,file:ST.pending.fileName, exported:new Date().toISOString()}})], {type:"application/json"})); return; }
+  if (el.id === "export-offline" || el.id === "copy-offline"){
+    const patch=ST.pending?.patch;
+    if(!isAdmin()||!patch?.changes?.length)return;
+    const txt=JSON.stringify(patch);
+    if(new TextEncoder().encode(txt).length>60000){toast("الطلب كبير؛ قسّمه إلى دفعات في نسخ من Excel ثم ارفع كل دفعة واعتمدها.");return;}
+    if(el.id==="export-offline")saveFile("offline-update.json",new Blob([txt],{type:"application/json"}));
+    else if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast("نُسخ طلب المزامنة؛ الصقه في تشغيل الإجراء على GitHub")).catch(()=>toast("تعذر النسخ؛ نزّل ملف الطلب."));
+    return;
+  }
   if (el.id === "publish"){
-    if (!ST.pending || !ST.db || !ST.admin){ toast("النشر متاح للمدير داخل بيئة الإدارة فقط"); return; }
+    if (!ST.pending || ST.pending.offline || !ST.db || !ST.admin){ toast("النشر متاح للمدير داخل بيئة الإدارة فقط"); return; }
     el.disabled = true; const p = ST.pending;
     const summary = `${p.d.rNew.length} قراءة جديدة، ${p.d.rChg.length} معدّلة، ${p.d.changed.length + p.d.added.length} مؤشر معدّل`;
     try { await publish(p.ds, p.d.touched, p.d.removed, p.fileName, summary); $("#check").innerHTML = `<div class="msg ok">اعتُمد التحديث من «${esc(p.fileName)}» ونُشر لكل المستخدمين.</div>`; ST.pending = null; }

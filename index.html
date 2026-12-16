@@ -606,12 +606,12 @@ body.noside .app{grid-template-columns:1fr} body.noside aside.side{display:none}
         <div class="panel">
           <h2>تحديث البيانات بملف Excel</h2>
           <div class="steps">
-            <div class="step"><b>1. نزّل النموذج الحالي</b>فيه كل المؤشرات والقراءات والحقول المنهجية الحالية.</div>
-            <div class="step"><b>2. عدّل في Excel</b>قراءات جديدة، أو طريقة الحساب، أو نوع التجميع، أو سقف الأهلية، أو انقطاع السلسلة.</div>
-            <div class="step"><b>3. ارفعه وعاين</b>تُفحص البيانات وتظهر التغييرات قبل الاعتماد.</div>
+            <div class="step"><b>1. نزّل Excel</b>الملف المحمي للعمل المحلي، أو النموذج الكامل لتعديل الحقول المنهجية.</div>
+            <div class="step"><b>2. عدّل في Excel</b>في الملف المحمي: ورقة تحديث البيانات؛ في النموذج الكامل: الحقول المنهجية.</div>
+            <div class="step"><b>3. ارفعه وعاين</b>تُفحص القراءات والتعارضات؛ لملف الاستمرارية انسخ طلب المزامنة واعتمده في GitHub.</div>
           </div>
-          <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="dl-tpl">تنزيل النموذج الحالي (Excel)</button><span class="small muted" id="dl-note"></span></div>
-          <label class="drop" id="drop" for="file">اسحب ملف النموذج هنا، أو اضغط لاختياره<br><span class="small">ملف ‎.xlsx‎ بنفس أوراق النموذج وأعمدته</span><input id="file" type="file" accept=".xlsx,.xls" hidden></label>
+          <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="dl-tpl">تنزيل النموذج الكامل (Excel)</button><a class="btn" href="excel/vision2040-indicators.xlsx" download="لوحة مؤشرات رؤية عمان 2040.xlsx">تنزيل Excel المستقل المحمي</a><span class="small muted" id="dl-note"></span></div>
+          <label class="drop" id="drop" for="file">اسحب Excel المستقل أو النموذج الكامل هنا، أو اضغط لاختياره<br><span class="small">ملف ‎.xlsx‎ دون تغيير أسماء الأوراق والأعمدة</span><input id="file" type="file" accept=".xlsx,.xls" hidden></label>
           <div id="check"></div>
         </div>
       </section>
@@ -669,6 +669,7 @@ body.noside .app{grid-template-columns:1fr} body.noside aside.side{display:none}
 <div class="toast" id="toast" role="status"></div>
 <div id="printsheet" aria-hidden="true"></div>
 
+<script src="js/offline.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

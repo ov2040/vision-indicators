@@ -1,0 +1,53 @@
+name: اعتماد مزامنة Excel المستقل
+on:
+  workflow_dispatch:
+    inputs:
+      patch_json:
+        description: "الصق طلب المزامنة JSON من شاشة إدارة البيانات (لا ترفع الملف الكامل)"
+        required: true
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: build-excel
+  cancel-in-progress: false
+jobs:
+  validate-and-sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: pip install openpyxl==3.1.5
+      - name: فحص التعارض وتطبيق التغييرات فقط
+        env:
+          PATCH_JSON: ${{ inputs.patch_json }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$PATCH_JSON" > /tmp/offline-request.json
+          cp data/dataset.json /tmp/previous.json
+          python tools/apply_offline.py --dataset data/dataset.json --patch /tmp/offline-request.json --out data/dataset.json
+      - name: إعادة بناء المصنف المحمي
+        env:
+          EXCEL_PASSWORD: ${{ secrets.EXCEL_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- data/dataset.json; then exit 0; fi
+          test -n "$EXCEL_PASSWORD" || { echo 'EXCEL_PASSWORD must be configured'; exit 1; }
+          python tools/build_excel.py --dataset data/dataset.json --template excel/template.xlsx --changelog excel/changelog.json --prev /tmp/previous.json --date "$(TZ=Asia/Muscat date +%F)" --by "إدارة البيانات" --out excel/vision2040-indicators.xlsx
+          python -c 'import json,time; json.dump({"build":"ov-offline-"+str(int(time.time()))},open("version.json","w"))'
+      - name: اعتماد ذري دون الكتابة فوق التحديثات المتزامنة
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- data/dataset.json; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/dataset.json excel/changelog.json excel/vision2040-indicators.xlsx version.json
+          git commit -m "اعتماد تغييرات Excel المستقل"
+          # لا rebase ولا force: إذا تغير main أثناء الفحص، يفشل الدفع دون استبدال البيانات.
+          git push origin HEAD:main
